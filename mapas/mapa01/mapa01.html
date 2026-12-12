@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+  <link rel="stylesheet" href="css/leaflet.css">
+  <link rel="stylesheet" href="css/fontawesome-all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+  <script src="data/municipios_1.js"></script>
+
+  <style>
+      html,
+    body {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .map-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 56px);
+      width: 100%;
+      background: white;
+    }
+
+    .map-container:fullscreen {
+      height: 100vh;
+      width: 100vw;
+    }
+
+    @media (min-width: 768px) {
+      .map-container {
+        flex-direction: row;
+      }
+    }
+
+    .map-box {
+      flex: 1;
+      position: relative;
+      height: 100%;
+      border: 1px solid #999;
+    }
+
+    .map-title {
+      position: absolute;
+      top: 10px;
+      left: 50px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 11px;
+      pointer-events: none;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+    }
+
+    .fullscreen-btn {
+      position: absolute;
+      top: 65px;
+      left: 10px;
+      z-index: 2000;
+      background: white;
+      border: 2px solid rgba(0, 0, 0, 0.2);
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .legend {
+      line-height: 18px;
+      color: #555;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 11px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .legend i {
+      width: 16px;
+      height: 16px;
+      float: left;
+      margin-right: 8px;
+      opacity: 0.7;
+    }
+
+    /* Estilo para las etiquetas de las secciones */
+    .leaflet-tooltip.seccion-label {
+      font-size: 10px;
+      /* Tamaño de letra */
+      font-family: 'Arial black', sans-serif;
+      /* Tipo de letra */
+      font-weight: bold;
+      /* Grosor (opcional: normal o bold) */
+      color: #111111;
+      /* Color del texto */
+    }
+
+    .opacity-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #667eea;
+      cursor: pointer;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .opacity-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: #667eea;
+      cursor: pointer;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .control-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .controls-group {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .search-input {
+        min-width: 150px;
+        width: 100%;
+      }
+
+      .btn {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+      }
+
+      .map-container {
+        margin: 0 5px 5px 5px;
+        border-radius: 15px 15px 0 0;
+      }
+
+      .info-panel {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+        max-width: none;
+        transform: translateY(100%);
+      }
+
+      .info-panel.active {
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .control-bar {
+        padding: 10px 15px;
+      }
+
+      .logo {
+        font-size: 1.3rem;
+      }
+
+      .controls-group {
+        gap: 8px;
+      }
+
+      .btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+        border-radius: 20px;
+      }
+    }
+
+    /* Animaciones personalizadas */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    /* Estilo para markers personalizados */
+    .custom-marker {
+      background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+      border-radius: 50%;
+      border: 3px solid white;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    @keyframes slideInUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .legend {
+      margin-top: 20px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 2000;
+      animation: fadeOut 0.5s ease-out 2s forwards;
+    }
+
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Estilos para popups personalizados */
+    .leaflet-popup-content-wrapper {
+      border-radius: 50px;
+      transition: all 5.3s ease;
+      box-shadow: 10 8px 25px rgba(0, 0, 0, 0.2);
+      border: 10px solid rgba(50, 50, 50, 0.3);
+      text-align: left;
+      background: linear-gradient(45deg, #ffffff, #F0FFF0);
+
+      .container {
+        background: indigo;
+        color: white;
+        padding: 2rem;
+      }
+    }
+
+    .leaflet-popup-content {
+      margin: 1;
+      padding: 1;
+      width: 180px !important;
+      max-width: 300px;
+      max-height: 300px;
+      !important;
+    }
+	
+	
+	
+	
+	
+  </style>
+  <title>🌐 Mapa 01. Careo IOE, 2027. PAN vs MORENA</title>
+
+</head>
+<body>
+
+  <!-- 1. Estilos de Leaflet y Font Awesome -->
+
+  <nav class="navbar navbar-light bg-light" style="height: 30px;">
+    <span class="navbar-brand mb-0 h1 mx-auto" style="font-size: 10px;">Careo PAN vs MORENA</span>
+  </nav>
+
+  <button class="fullscreen-btn" onclick="toggleFullScreen()" title="Pantalla Completa">
+    <i class="fas fa-expand"></i>
+  </button>
+
+  <div class="map-container" id="main-container">
+    <div class="map-box" id="map1">
+      <div class="map-title">ÍOE. PAN</div>
+    </div>
+    <div class="map-box" id="map2">
+      <div class="map-title">ÍOE. MORENA</div>
+    </div>
+  </div>
+
+  <script src="js/leaflet.js"></script>
+  <script src="data/local_0.js"></script>
+  <script>
+    var dataLocal = json_secciones_0;
+  </script>
+  <script src="data/fed_0.js"></script>
+  <script>
+    var dataFed = json_secciones_0;
+  </script>
+
+  <script>
+    function toggleFullScreen() {
+      var elem = document.getElementById("main-container");
+      if (!document.fullscreenElement) {
+        elem.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+
+
+
+    function getStyle(feature) {
+      var val = feature.properties['IOE_PAN']; // Nuevo nombre de campo
+      var fill = 'rgba(212,212,212,1.0)';
+      if (val == '00. Muy bajo') fill = 'rgba(157,157,185,0.7)';
+      if (val == '01. Bajo') fill = 'rgba(212,212,212,0.7)';
+      if (val == '02. Medio') fill = 'rgba(255, 243, 161,0.7)';
+      if (val == '03. Alto') fill = 'rgba(115, 175, 255,0.7)';
+      if (val == '04. Muy alto') fill = 'rgba(0,102,255,0.7)';	  
+	  
+	  
+      return {
+        opacity: 0.7,
+        color: 'rgba(30,30,30,0.5)',
+        weight: 0.9,
+        fill: true,
+        fillOpacity: 0.7,
+        fillColor: fill
+      };
+    }
+
+    function getStyle2(feature) {
+      var val = feature.properties['IOE_MOR']; // Nuevo nombre de campo
+      var fill = 'rgba(212,212,212,1.0)';
+      if (val == '00. Muy bajo') fill = 'rgba(157,157,185,0.7)';
+      if (val == '01. Bajo') fill = 'rgba(212,212,212,0.7)';
+      if (val == '02. Medio') fill = 'rgba(255, 243, 161,0.7)';
+      if (val == '03. Alto') fill = 'rgba(228, 68, 146,0.7)';
+      if (val == '04. Muy alto') fill = 'rgba(115,0,76,0.7)';	
+
+
+         
+
+	  
+      return {
+        opacity: 0.8,
+        color: 'rgba(30,30,30,0.5)',
+        weight: 0.9,
+        fill: true,
+        fillOpacity: 0.8,
+        fillColor: fill
+      };
+    }
+
+    function sincronizarPopup(capaDestino, idSeccion) {
+      capaDestino.eachLayer(function(layer) {
+        if (layer.feature.properties['SECCION'] == idSeccion) {
+          layer.openPopup();
+        }
+      });
+    }
+    // Inicialización Mapas
+    var map1 = L.map('map1', {
+      zoomControl: false,  
+      maxZoom: 16,
+      minZoom: 9
+    }).setView([25.7330, -99.8857], 9);        
+    var map2 = L.map('map2', {
+      zoomControl: true,
+      maxZoom: 16,
+      minZoom: 9
+    }).setView([25.7330, -99.8857], 9);
+    var basemap3 = L.tileLayer('http://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+      maxZoom: 25,
+      maxNativeZoom: 18,
+      updateWhenIdle: true,
+      reuseTiles: true,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+    });
+    basemap3.addTo(map1);
+    var basemap2 = L.tileLayer('http://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+      updateWhenIdle: true,
+      reuseTiles: true,
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+    });
+    basemap2.addTo(map1);
+    var basemap1 = L.tileLayer('https://server.arcgisonline.com/arcgis/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', {
+      updateWhenIdle: true,
+      reuseTiles: true,
+    });
+    basemap1.addTo(map1);
+    var basemap0 = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      updateWhenIdle: true,
+      reuseTiles: true,
+      ext: 'png'
+    });
+    basemap0.addTo(map1);
+    var baseMaps = {
+      '<small>Satélite</small>': basemap2,
+      '<small>Relieve</small>': basemap0,
+      '<small>NatGeo</small>': basemap1,
+      '<small>Google</small>': basemap3,
+    };
+    L.control.layers(baseMaps, {}).addTo(map1);
+    var basemap3X = L.tileLayer('http://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+      maxZoom: 25,
+      maxNativeZoom: 18,
+      updateWhenIdle: true,
+      reuseTiles: true,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+    });
+    basemap3X.addTo(map2);
+    var basemap2X = L.tileLayer('http://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+      updateWhenIdle: true,
+      reuseTiles: true,
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+    });
+    basemap2X.addTo(map2);
+    var basemap1X = L.tileLayer('https://server.arcgisonline.com/arcgis/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', {
+      updateWhenIdle: true,
+      reuseTiles: true,
+    });
+    basemap1X.addTo(map2);
+    var basemap0X = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      updateWhenIdle: true,
+      reuseTiles: true,
+      ext: 'png'
+    });
+    basemap0X.addTo(map2);
+    var baseMaps = {
+      '<small>Satélite</small>': basemap2X,
+      '<small>Relieve</small>': basemap0X,
+      '<small>NatGeo</small>': basemap1X,
+      '<small>Google</small>': basemap3X,
+    };
+    L.control.layers(baseMaps, {}).addTo(map2);
+    //IOE_PAN
+    // Capas GeoJSON
+    var layer_local = L.geoJson(dataLocal, {
+      style: getStyle,
+      onEachFeature: function(feature, layer) {
+        layer.on('click', function() {
+          sincronizarPopup(layer_fed, feature.properties['SECCION']);
+        });
+        layer.bindPopup("<b>Sección:</b> " + feature.properties['SECCION'] + "<br><b>IOE:</b> " + feature.properties['IOE_PAN']);
+      }
+    }).addTo(map1);
+    var layer_fed = L.geoJson(dataFed, {
+      style: getStyle2,
+      onEachFeature: function(feature, layer) {
+        layer.on('click', function() {
+          sincronizarPopup(layer_local, feature.properties['SECCION']);
+        });
+        layer.bindPopup("<b>Sección:</b> " + feature.properties['SECCION'] + "<br><b>IOE:</b> " + feature.properties['IOE_MOR']);
+      }
+    }).addTo(map2);
+    // Ajustar mapas a los datos reales
+    map1.fitBounds(layer_local.getBounds());
+    map2.fitBounds(layer_fed.getBounds());
+    // Sincronización de Movimiento
+    var isSyncing = false;
+
+    function sync(m1, m2) {
+      m1.on('move', function() {
+        if (!isSyncing) {
+          isSyncing = true;
+          m2.setView(m1.getCenter(), m1.getZoom(), {
+            animate: false
+          });
+          isSyncing = false;
+        }
+      });
+    }
+    sync(map1, map2);
+    sync(map2, map1);
+    // Leyendas
+    function addLegend(map, title) {
+      var legend = L.control({
+        position: 'bottomright'
+      });
+      legend.onAdd = function() {
+        var div = L.DomUtil.create('div', 'legend');
+        div.innerHTML = "<b>" + title + "</b><br>" +
+          '<small><i style="background:rgba(157,157,185,1)"></i><b>00. Muy bajo: 199</b><br></small>' +
+          '<small><i style="background:rgba(212,212,212,1)"></i><b>01. Bajo: 106</b><br></small>' +		  
+          '<small><i style="background:rgba(255, 243, 161,1)"></i><b>02. Medio: 114</b><br></small>' +
+          '<small><i style="background:rgba(115, 175, 255,1)"></i><b>03. Alto: 401</b><br></small>' +		  
+          '<small><i style="background:rgba(0,102,255,1)"></i><b>04. Muy alto: 69</b><br></small>'
+        return div;
+      };
+      legend.addTo(map);
+    }
+    addLegend(map1, "<small><b>IOE/secciones:</b></small>");
+    // Leyendas
+    function addLegend2(map, title) {
+      var legend = L.control({
+        position: 'bottomright'
+      });
+      legend.onAdd = function() {
+        var div = L.DomUtil.create('div', 'legend');
+        div.innerHTML = "<b>" + title + "</b><br>" +
+          '<small><i style="background:rgba(157,157,185,1)"></i><b>00. Muy bajo: 137</b><br></small>' +
+          '<small><i style="background:rgba(212,212,212,1)"></i><b>01. Bajo: 139</b><br></small>' +		  
+          '<small><i style="background:rgba(255, 243, 161,1)"></i><b>02. Medio: 156</b><br></small>' +
+          '<small><i style="background:rgba(228, 68, 146,1)"></i><b>03. Alto: 393</b><br></small>' +		  
+          '<small><i style="background:rgba(115,0,76,1)"></i><b>04. Muy alto: 64</b><br></small>'
+        return div;
+      };
+      legend.addTo(map);
+    }
+    addLegend2(map2, "<small><b>IOE/secciones:</b></small>");
+    // Capa Local con Etiquetas
+    var layer_local = L.geoJson(dataLocal, {
+      style: getStyle,
+      onEachFeature: function(feature, layer) {
+        layer.on('click', function() {
+          sincronizarPopup(layer_fed, feature.properties['SECCION']);
+        });
+        layer.bindPopup("<small><small><b>- SECCIÓN:</b> " + feature.properties['SECCION'] + "<br><b>- IOE del PAN:</b> " + feature.properties['IOE_PAN'] + "<br><b>- Municipio:</b> </small></small>" + feature.properties['NOMMUNX']);
+        // AGREGAR ETIQUETA PERMANENTE
+        layer.bindTooltip(String(feature.properties['SECCION']), {
+          permanent: false,
+          direction: 'center',
+          className: 'seccion-label'
+        });
+      }
+    }).addTo(map1);
+    // Capa Federal con Etiquetas
+    var layer_fed = L.geoJson(dataFed, {
+      style: getStyle2,
+      onEachFeature: function(feature, layer) {
+        layer.on('click', function() {
+          sincronizarPopup(layer_local, feature.properties['SECCION']);
+        });
+        layer.bindPopup("<small><small><b>- SECCIÓN:</b> " + feature.properties['SECCION'] + "<br><b>- IOE de MORENA:</b> " + feature.properties['IOE_MOR'] + "<br><b>- Municipio:</b> </small></small>" + feature.properties['NOMMUNX']);
+        // AGREGAR ETIQUETA PERMANENTE
+        layer.bindTooltip(String(feature.properties['SECCION']), {
+          permanent: false,
+          direction: 'center',
+          className: 'seccion-label'
+        });
+      }
+    }).addTo(map2);
+    // Ajustar vista a los datos
+    map1.fitBounds(layer_local.getBounds());
+    map2.fitBounds(layer_fed.getBounds());
+    window.addEventListener('resize', function() {
+      map1.invalidateSize();
+      map2.invalidateSize();
+    });
+	
+	
+		
+		
+					
+	
+	
+	
+	
+  </script>
+</body>
+</html>
