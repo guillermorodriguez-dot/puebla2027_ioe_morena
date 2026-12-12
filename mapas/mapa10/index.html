@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>🌎 Mapa 10 [3D]. Metas electorales por grupo prioritario</title>
+<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+<base target="_blank">
+<link rel="stylesheet" type="text/css" href="./Qgis2threejs.css">
+<div class="etiqueta-mapa"><center>MORENA. Extrusión 3D por metas electorales y segmentación por grupo prioritario.</center></div>
+
+<style>
+  .etiqueta-mapa {
+
+    top: 15px;
+    left: 15px;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.25);
+    color: #222;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    pointer-events: none; /* Permite girar el mapa 3D aunque pases el mouse encima */
+  }
+</style>
+
+
+<!-- Leyenda de colores -->
+<div class="leyenda-mapa">
+  <h5>Grupos prioritarios:</h5>
+  <div class="leyenda-fila">
+    <span class="color-caja" style="background-color: #73004c;"></span>
+    <span><small>I. IOE muy alto</small></span>
+  </div>
+  <div class="leyenda-fila">
+    <span class="color-caja" style="background-color: #e44492;"></span>
+    <span><small>I. IOE Alto</small></span>
+  </div>
+  <div class="leyenda-fila">
+    <span class="color-caja" style="background-color: #f5f3a1;"></span>
+    <span><small>III. Switchers</small></span>
+  </div>
+   <div class="leyenda-fila">
+    <span class="color-caja" style="background-color: #D8DCFC;"></span>
+    <span><small>Mapa base</small></span>
+  </div> 
+
+</div>
+
+<style>
+  .leyenda-mapa {
+    position: absolute;
+    bottom: 25px;      /* Cambia a 'top: 25px;' si la prefieres arriba */
+    left: 20px;        /* Cambia a 'right: 20px;' si la prefieres a la derecha */
+    z-index: 1000;     /* La mantiene visible encima del mapa 2D o 3D */
+    background: rgba(255, 255, 255, 0.92);
+    padding: 12px 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: #333;
+    min-width: 100px;
+  }
+
+  .leyenda-mapa h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 4px;
+  }
+
+  .leyenda-fila {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .leyenda-fila:last-child {
+    margin-bottom: 0;
+  }
+
+  .color-caja {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+</style>
+
+<script src="./threejs/three.min.js"></script>
+<script src="./threejs/OrbitControls.js"></script>
+<script src="./threejs/ViewHelper.js"></script>
+<script src="./proj4js/proj4.js"></script>
+<script src="./Qgis2threejs.js"></script>
+</head>
+<body>
+<div id="view">
+  <div id="northarrow"></div>
+  <div id="navigation"></div>
+</div>
+
+<!-- popup -->
+<div id="popup">
+  <div id="closebtn">&times;</div>
+  <div id="popupbar"></div>
+  <div id="popupbody">
+    <div id="popupcontent"></div>
+
+    <!-- query result -->
+    <div id="queryresult">
+      <table id="qr_coords_table">
+        <caption><small>Clic en:<div id="zoomtopoint" class="action-zoom zoombtn"></small></div></caption>
+        <tr><td id="qr_coords"></td></tr>
+      </table>
+
+      <table id="qr_layername_table">
+        <caption><small>Capa: <div id="zoomtolayer" class="action-zoom zoombtn"></small></div></caption>
+        <tr><td id="qr_layername"></td></tr>
+      </table>
+
+      <table id="qr_attrs_table">
+        <caption><small>GeoPulso, 2027. Arq. Gimena Lara</small></caption>
+      </table>
+
+
+    </div>
+
+    <!-- page info -->
+    <div id="pageinfo">
+
+
+
+
+
+      <h1><small>Extrusión 3D. Metas de votos, 2027. MORENA</small></h1>
+      <div id="about"><small> GeoPulso, 2027. Arq. Gimena Lara</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- progress bar -->
+<div id="progress"><div id="progressbar"></div></div>
+
+<!-- menu -->
+<div id="toolbtns">
+  <div id="layerbtn"></div>
+  <div id="animbtn" class="hidden"></div>
+  <div id="infobtn"></div>
+</div>
+
+<!-- header and footer -->
+<div id="header"></div>
+<div id="footer"></div>
+
+<!-- layer panel -->
+<div id="layerpanel">
+  <div id="layerlist"></div>
+</div>
+
+<!-- animation -->
+<div id="narrativebox" class="ef1">
+  <div id="narbody">
+
+  </div>
+  <div id="nextbtn"></div>
+</div>
+
+<script>
+Q3D.Config.coord.latlon = true;
+Q3D.Config.viewpoint = {lookAt:{x:2901241.7051489414,y:785721.736569797,z:-4532.929031720361},pos:{x:2888415.043723793,y:771449.1793682855,z:13116.115742129803}};
+Q3D.Config.localMode = true;
+
+var container = document.getElementById("view"),
+    app = Q3D.application,
+    gui = Q3D.gui;
+
+app.init(container);       // initialize viewer
+
+// load the scene
+app.loadSceneFile("./data/index/scene.js", function (scene) {
+  // scene file has been loaded
+  app.start();
+}, function (scene) {
+  // all associated files have been loaded
+
+});
+</script>
+</body>
+</html>
