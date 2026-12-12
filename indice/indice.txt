@@ -1,0 +1,25 @@
+
+01. Careo
+02. Documento, comparación
+03. KPI
+04. Juntas auxiliares y colonias irregulares
+05. IOE de MORENA y "switchers"
+06. k-Ω por contigüidad general
+07. k-Ω por prioridad electoral
+08. GeoWeb Scrapping por colonia
+09. Espejo: NSE por sección y manzana (Mapa 07)
+10. Dual Prioridades en clusters y aislados en NSE y otro en WEBSACRAPPING (mapa 08)
+11. Juntas Auxiliares & secciones (Mapa 09)
+12. 3D Metas de prioritarios? (Mapa 10)
+
+01. Nota metodológica IOE, 2027
+02. Comparación seccional 2024-2027. Excel
+03. Juntas Auxiliares Electorales. Resumen (excel)
+04. Juntas Auxiliares Electorales. Excel
+
+
+
+Y luego en una 4 ta capa hacer clusters por contigüidad por prioridad 
+Y luego otra 5 ta capa contigüidad general (la mezcla de prioridades)
+
+

@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌐 Municipio de Puebla. Índice de Oportunidad Electoral, 2027</title>
+    
+    <!-- Fuente Inter de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Iconos Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Contenedor de Notificaciones (Toast sin usar alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ENCABEZADO EJECUTIVO -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+           
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-full bg-gray-100 text-gray-700 dark:bg-gray-950 dark:text-gray-300 border border-gray-200 dark:border-gray-800">
+                                Proyección 2027
+                            </span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                                Fuente: ÍOE. MORENA, 2027
+                            </span>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
+                           🌐 MORENA. KPI: Índice de Oportunidad Electoral, 2027. Municipio de Puebla                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                            Inteligencia estratégica por grupos prioritarios de rentabilidad electoral (IOE) y perfilamiento censal-socioeconómico
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Botones de Acción Superior -->
+    
+            </div>
+        </div>
+    </header>
+
+    <!-- BARRA DE FILTROS INTERACTIVA (STICKY) -->
+    <section class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Selector de Segmentos -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-filter"></i> Secciones:
+                    </span>
+                    <button id="filterAll" type="button" onclick="toggleAllSegments()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border">
+                        Todas (488)
+                    </button>
+                    <button id="filterSeg1" type="button" onclick="toggleSegment('seg1')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border flex items-center gap-1.5">
+    
+                    </button>
+                    <button id="filterSeg2" type="button" onclick="toggleSegment('seg2')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border flex items-center gap-1.5">
+ 
+                    </button>
+                    <button id="filterSeg3" type="button" onclick="toggleSegment('seg3')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border flex items-center gap-1.5">
+ 
+                    </button>
+                </div>
+
+                <!-- Criterio de Ponderación Demográfica -->
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">Ponderar % por:</span>
+                    <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
+                        <button id="weightLN" type="button" onclick="setWeightMode('ln')" class="px-2.5 py-1 rounded-lg font-semibold transition-all">
+                            Lista Nominal
+                        </button>
+                        <button id="weightSec" type="button" onclick="setWeightMode('sec')" class="px-2.5 py-1 rounded-lg font-semibold transition-all">
+                            
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+        <!-- TARJETAS DE INDICADORES CLAVE (5 KPIs DINÁMICOS) -->
+        <section aria-label="Indicadores Clave de Desempeño" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- KPI 1: Total Secciones -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span >Secciones Electorales</span>
+                    <span class="w-9 h-9 rounded-xl bg-gray-50 dark:bg-gray-950/60 text-gray-600 dark:text-gray-400 flex items-center justify-center">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiSecciones" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">488</span>
+                    <span id="kpiSeccionesPct" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 dark:bg-gray-900/60 dark:text-gray-300">54.8% del total</span>
+                </div>
+                <p id="kpiSeccionesSub" class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                    
+                </p>
+            </div>
+
+            <!-- KPI 2: Lista Nominal Proyectada 2027 -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Lista Nominal 2027</span>
+                    <span class="w-9 h-9 rounded-xl bg-gray-50 dark:bg-gray-950/60 text-gray-600 dark:text-gray-400 flex items-center justify-center">
+                        <i class="fa-solid fa-users"></i>
+                    </span>
+					
+                </div>
+                <div class="mt-3">
+                    <span id="kpiListaNominal" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">874,876 </span>
+                </div>
+            
+				         <span id="kpiListaNominalSub" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 dark:bg-gray-900/60 dark:text-gray-300">58.8% del total</span>
+				
+				
+            </div>
+
+            <!-- KPI 3: Meta Estimada de Votos 2027 -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Meta de Votos 2027</span>
+                    <span class="w-9 h-9 rounded-xl bg-gray-50 dark:bg-gray-950/60 text-gray-600 dark:text-gray-400 flex items-center justify-center">
+                        <i class="fa-solid fa-check-to-slot"></i>
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <span id="kpiMetaVotos" class="text-2xl sm:text-3xl font-extrabold text-gray-600 dark:text-gray-400">214,118</span>
+                </div>
+                <p id="kpiMetaVotosSub" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 dark:bg-gray-900/60 dark:text-gray-300">56.1% del total</span>
+            
+                </p>
+            </div>
+
+            <!-- KPI 4: % Meta sobre Lista Nominal -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">% Meta / Lista Nominal</span>
+                    <span class="w-9 h-9 rounded-xl bg-gray-50 dark:bg-gray-950/60 text-gray-600 dark:text-gray-400 flex items-center justify-center">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiPctMeta" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">24.47%</span>
+                </div>
+                <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+                    <div id="kpiPctMetaBar" class="bg-gradient-to-r from-gray-500 to-gray-500 h-full rounded-full transition-all duration-500" style="width: 24.47%"></div>
+                </div>
+            </div>
+
+            <!-- KPI 5: Perfil Predominante -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">NSE modal</span>
+                    <span class="w-9 h-9 rounded-xl bg-gray-50 dark:bg-gray-950/60 text-gray-600 dark:text-gray-400 flex items-center justify-center">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiDominantNSE" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">03. C</span>
+                </div>
+                <p id="kpiGenderRatio" class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+     
+                </p>
+            </div>
+        </section>
+
+        <!-- NAVEGACIÓN POR PESTAÑAS INTERACTIVAS -->
+        <nav aria-label="Secciones del Tablero" class="bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+            <div class="flex items-center gap-1 min-w-max">
+                <button type="button" onclick="switchTab('electoral')" id="tabBtn-electoral" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-square-poll-vertical"></i>
+                    <span>A. Electoral y General</span>
+                </button>
+                <button type="button" onclick="switchTab('demografia')" id="tabBtn-demografia" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-people-roof"></i>
+                    <span>B-D. Demografía y Hogares</span>
+                </button>
+                <button type="button" onclick="switchTab('nse')" id="tabBtn-nse" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>E. NSE</span>
+                </button>
+
+                <button type="button" onclick="switchTab('tabla')" id="tabBtn-tabla" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-table"></i>
+                    <span>Tabla Maestra</span>
+                </button>
+                <div class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-1"></div>
+                <button type="button" onclick="switchTab('todo')" id="tabBtn-todo" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-grip"></i>
+                    <span>Vista Ejecutiva Completa</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- =========================================================
+             PESTAÑA 1: VISTA GENERAL Y ELECTORAL (BLOQUE A)
+             ========================================================= -->
+        <section id="panel-electoral" class="tab-panel space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Gráfico Lista Nominal vs Meta de Votos -->
+                <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Bloque A · Datos Electorales</span>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Lista Nominal Proyectada vs. Meta de Votos 2027</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">El grupo "II. IOE alto" concentra el 80.80% de la Lista Nominal total (706,904 electores)</p>
+                        </div>
+                        <!-- Selector de Escala -->
+                        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 self-start">
+                            <button type="button" id="scaleLinear" onclick="setElectoralScale('linear')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">
+                                Normal
+                            </button>
+                            <button type="button" id="scaleLog" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">
+                              
+                            </button>
+                            <button type="button" id="scalePct"  class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">
+                              
+                            </button>
+                        </div>
+                    </div>
+                    <div class="relative h-72 sm:h-80 w-full flex-1">
+                        <canvas id="chartElectoralMain"></canvas>
+                    </div>
+                </div>
+
+                <!-- Dona de Participación en la Meta + Eficiencia por Sección -->
+                <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Distribución y Eficiencia</span>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Aporte a la Meta de Votos</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Participación sobre la meta filtrada y rendimiento por sección</p>
+                    </div>
+
+                    <div class="relative h-52 w-full">
+                        <canvas id="chartMetaDonut"></canvas>
+                    </div>
+
+        
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PESTAÑA 2: PERFIL DEMOGRÁFICO Y HOGARES (BLOQUES B, C y D)
+             ========================================================= -->
+        <section id="panel-demografia" class="tab-panel space-y-6">
+            <!-- Nota Metodológica e Indicadores Ponderados -->
+
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Bloque B: Relación Mujeres-Hombres -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Bloque B · Género</span>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5">Relación Mujeres - Hombres</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                        En I y II predominan las mujeres (52.43%), mientras que en <strong>III. Switchers</strong> predominan los hombres (51.18%).
+                    </p>
+                    <div class="relative h-64 w-full flex-1">
+                        <canvas id="chartGender"></canvas>
+                    </div>
+                    <div id="summaryGenderCard" class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between text-xs font-semibold">
+                        <!-- Dinámico -->
+                    </div>
+                </div>
+
+                <!-- Bloque C: Grupos de Población (Edad) -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Bloque C · Estructura Etaria</span>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5">Grupos de Población (100%)</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                        Población en edad productiva (15-64) estable (~70%). Switchers es el segmento más joven (23.91% de 0-14 años).
+                    </p>
+                    <div class="relative h-64 w-full flex-1">
+                        <canvas id="chartAge"></canvas>
+                    </div>
+                    <div id="summaryAgeCard" class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between text-xs font-semibold">
+                        <!-- Dinámico -->
+                    </div>
+                </div>
+
+                <!-- Bloque D: Jefatura en el Hogar -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Bloque D · Hogares Censales</span>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5">Persona de Referencia en el Hogar</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                        Mayor proporción de jefatura femenina en "I. IOE muy alto" (37.32%) frente a "III. Switchers" (34.90%).
+                    </p>
+                    <div class="relative h-64 w-full flex-1">
+                        <canvas id="chartHousehold"></canvas>
+                    </div>
+                    <div id="summaryHouseholdCard" class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between text-xs font-semibold">
+                        <!-- Dinámico -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PESTAÑA 3: SEGMENTACIÓN SOCIOECONÓMICA NSE (BLOQUE E)
+             ========================================================= -->
+        <section id="panel-nse" class="tab-panel space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Bloque E · Nivel Socioeconómico (AMAI)</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Segmentación por NSE: </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Comparativa porcentual secciones electorales por estrato socioeconómico</p>
+                    </div>
+
+                    <!-- Controles Conmutadores NSE -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
+                            <button type="button" id="nseUnitPct" onclick="setNseUnit('pct')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                                
+                            </button>
+                            <button type="button" id="nseUnitCount"  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                         
+                            </button>
+                        </div>
+                        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
+                            <button type="button" id="nseStyleStacked" onclick="setNseStyle('stacked')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                                Apiladas
+                            </button>
+                            <button type="button" id="nseStyleGrouped" onclick="setNseStyle('grouped')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                                Agrupadas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative h-80 sm:h-96 w-full">
+                    <canvas id="chartNSE"></canvas>
+                </div>
+            </div>
+
+            <!-- Tarjetas de Hallazgos Estratégicos Automáticos (Bloque E) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border-l-4 border-gray-600 border-y border-r border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Hallazgo 1 · Clase Media Consolidada</span>
+                        <i class="fa-solid fa-building-user text-gray-500"></i>
+                    </div>
+                    <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">I. IOE muy alto: 98.44% en C+, C y C-</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                        De sus 64 secciones, <strong>63 pertenecen a estratos de clase media</strong>
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border-l-4 border-gray-500 border-y border-r border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Hallazgo 2 · Volumen Territorial</span>
+                        <i class="fa-solid fa-city text-gray-500"></i>
+                    </div>
+                    <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">II. IOE alto: 93.89% en Clase Media</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                        Concentra <strong>369 de sus 393 secciones</strong> en C+, C (168, el bloque individual más grande) y C-, sumando además 17 secciones de nivel AB (4.33%) y 5 en D+ (1.27%).
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border-l-4 border-gray-500 border-y border-r border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Hallazgo 3 · Alta Polarización</span>
+                        <i class="fa-solid fa-arrows-left-right-to-line text-gray-500"></i>
+                    </div>
+                    <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">III. Switchers: Contraste D+ y AB</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                        Muestra una estructura dual única: <strong>58.06% en D+ </strong> y 9.68% en D, coexistiendo con <strong>12.90% en nivel AB </strong> y nula presencia en C+. Se antcipa que será el estrato más volátil.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PESTAÑA 4: SIMULADOR INTERACTIVO DE META ELECTORAL 2027
+             ========================================================= -->
+        <section id="panel-simulador" class="tab-panel space-y-6">
+     
+        </section>
+
+        <!-- =========================================================
+             PESTAÑA 5: TABLA MAESTRA COMPLETA (BLOQUES A - E)
+             ========================================================= -->
+        <section id="panel-tabla" class="tab-panel space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <!-- Controles de Tabla -->
+                <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+    
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Tabla Maestra de Datos Electorales y Sociodemográficos</h2>
+   
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <!-- Buscador -->
+                        <div class="relative">
+                         
+                            <input id="tableSearch" type="text"  >
+                        </div>
+                        <!-- Selector formato NSE en tabla -->
+                        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 text-xs">
+                            <button type="button" id="tblNseBoth"  class="px-2.5 py-1 rounded-lg font-semibold transition-all"></button>
+                            <button type="button" id="tblNsePct" class="px-2.5 py-1 rounded-lg font-semibold transition-all"></button>
+                            <button type="button" id="tblNseSec" class="px-2.5 py-1 rounded-lg font-semibold transition-all"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contenedor Responsivo con Scroll Horizontal -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                        <thead>
+                            <!-- Fila 1: Encabezados Agrupados idénticos al Excel (A, B, C, D, E) -->
+                            <tr class="bg-slate-100 dark:bg-slate-800/90 text-[11px] font-extrabold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                                <th colspan="2" class="py-2.5 px-4 text-slate-700 dark:text-slate-200 border-r border-slate-200 dark:border-slate-700 sticky left-0 bg-slate-100 dark:bg-slate-800 z-10">
+                                    Identificación
+                                </th>
+                                <th colspan="3" class="py-2.5 px-4 text-center bg-gray-50/80 dark:bg-gray-950/50 text-gray-700 dark:text-gray-300 border-r border-slate-200 dark:border-slate-700">
+                                    A. Datos Electorales (2027)
+                                </th>
+                                <th colspan="2" class="py-2.5 px-4 text-center bg-gray-50/80 dark:bg-gray-950/40 text-gray-700 dark:text-gray-300 border-r border-slate-200 dark:border-slate-700">
+                                    B. Relación Mujeres-Hombres
+                                </th>
+                                <th colspan="3" class="py-2.5 px-4 text-center bg-gray-50/80 dark:bg-gray-950/40 text-gray-700 dark:text-gray-300 border-r border-slate-200 dark:border-slate-700">
+                                    C. % por Grupos de Población
+                                </th>
+                                <th colspan="2" class="py-2.5 px-4 text-center bg-gray-50/80 dark:bg-gray-950/40 text-gray-700 dark:text-gray-300 border-r border-slate-200 dark:border-slate-700">
+                                    D. % Jefatura en el Hogar
+                                </th>
+                                <th colspan="7" class="py-2.5 px-4 text-center bg-gray-50/80 dark:bg-gray-950/40 text-gray-700 dark:text-gray-300">
+                                    E. Segmentación Socioeconómica (NSE)
+                                </th>
+                            </tr>
+                            <!-- Fila 2: Columnas Ordenables -->
+                            <tr class="bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700 select-none">
+                                <th onclick="sortTable('nombre')" class="py-3 px-4 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 sticky left-0 bg-slate-50 dark:bg-slate-900 z-10 border-r border-slate-200 dark:border-slate-800">
+                                    Grupo Prioritario <i id="sortIcon-nombre" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('secciones')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 border-r border-slate-200 dark:border-slate-700">
+                                    Secciones <i id="sortIcon-secciones" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('ln2027')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    Lista Nominal 2027 <i id="sortIcon-ln2027" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('meta2027')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    Meta Votos 2027 <i id="sortIcon-meta2027" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('pctMeta')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 border-r border-slate-200 dark:border-slate-700">
+                                    % Meta/LN <i id="sortIcon-pctMeta" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('mujeres')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    % Mujeres <i id="sortIcon-mujeres" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('hombres')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 border-r border-slate-200 dark:border-slate-700">
+                                    % Hombres <i id="sortIcon-hombres" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('pob0_14')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    % 0 a 14 <i id="sortIcon-pob0_14" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('pob15_64')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    % 15 a 64 <i id="sortIcon-pob15_64" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('pob65mas')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 border-r border-slate-200 dark:border-slate-700">
+                                    % 65 y más <i id="sortIcon-pob65mas" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('jefMujer')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    % Jef. Mujer <i id="sortIcon-jefMujer" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('jefHombre')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 border-r border-slate-200 dark:border-slate-700">
+                                    % Jef. Hombre <i id="sortIcon-jefHombre" class="fa-solid fa-sort ml-1 opacity-40"></i>
+                                </th>
+                                <th onclick="sortTable('nseAB')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">%01. AB</th>
+                                <th onclick="sortTable('nseCmas')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">%02. C+</th>
+                                <th onclick="sortTable('nseC')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">%03. C</th>
+                                <th onclick="sortTable('nseCmenos')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">%04. C-</th>
+                                <th onclick="sortTable('nseDmas')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">%05. D+</th>
+                                <th onclick="sortTable('nseD')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">%06. D</th>
+                                <th onclick="sortTable('nseE')" class="py-3 px-3 text-right cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">%07. E</th>
+                            </tr>
+                        </thead>
+                        <tbody id="masterTableBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+                            <!-- Filas inyectadas dinámicamente -->
+                        </tbody>
+                        <tfoot id="masterTableFoot" class="bg-slate-100/90 dark:bg-slate-800/90 font-extrabold border-t-2 border-slate-300 dark:border-slate-700">
+                            <!-- Totales y promedios ponderados dinámicos -->
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div>
+                <strong>Tablero Ejecutivo, 2027</strong> MORENA. Puebla
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         LÓGICA DE DATOS, ESTADO, GRÁFICOS E INTERACTIVIDAD
+         ========================================================= -->
+    <script>
+        /**
+         * BASE DE DATOS EXACTA DE DATOS_ANALISIS.xlsx (Hoja1)
+         * Todos los decimales preservados íntegramente según especificación.
+         */
+        const RAW_SEGMENTS = [
+            {
+                id: 'seg1',
+                orden: 1,
+                nombre: 'I. IOE muy alto',
+                color: '#73004c', // gray 600
+                colorLight: 'rgba(79, 70, 229, 0.18)',
+                secciones: 64,
+                ln2027: 109815,
+                meta2027: 27751,
+                mujeres: 0.5243469848435989,
+                hombres: 0.4756530151564011,
+                pob0_14: 0.20075961159482605,
+                pob15_64: 0.701727041456161,
+                pob65mas: 0.09751334694901292,
+                jefMujer: 0.37321244976165996,
+                jefHombre: 0.62678755023834,
+                nse: {
+                    AB: 0,
+                    Cmas: 0.40625,
+                    C: 0.359375,
+                    Cmenos: 0.21875,
+                    Dmas: 0,
+                    D: 0,
+                    E: 0.015625
+                },
+                nseSec: { AB: 0, Cmas: 26, C: 23, Cmenos: 14, Dmas: 0, D: 0, E: 1 }
+            },
+            {
+                id: 'seg2',
+                orden: 2,
+                nombre: 'II. IOE alto',
+                color: '#e44492', // gray 500
+                colorLight: 'rgba(14, 165, 233, 0.18)',
+                secciones: 393,
+                ln2027: 706904,
+                meta2027: 172236,
+                mujeres: 0.5243448188934398,
+                hombres: 0.47565518110656024,
+                pob0_14: 0.21465484643502375,
+                pob15_64: 0.6946245376534455,
+                pob65mas: 0.0907206159115308,
+                jefMujer: 0.3639171511627907,
+                jefHombre: 0.6360828488372092,
+                nse: {
+                    AB: 0.043256997455470736,
+                    Cmas: 0.19592875318066158,
+                    C: 0.42748091603053434,
+                    Cmenos: 0.3155216284987277,
+                    Dmas: 0.01272264631043257,
+                    D: 0,
+                    E: 0.005089058524173028
+                },
+                nseSec: { AB: 17, Cmas: 77, C: 168, Cmenos: 124, Dmas: 5, D: 0, E: 2 }
+            },
+            {
+                id: 'seg3',
+                orden: 3,
+                nombre: 'III. Switchers',
+                color: '#f5c7a1', // gray 500
+                colorLight: 'rgba(245, 158, 11, 0.18)',
+                secciones: 31,
+                ln2027: 58157,
+                meta2027: 14131,
+                mujeres: 0.48824537773968407,
+                hombres: 0.511754622260316,
+                pob0_14: 0.23908718011509733,
+                pob15_64: 0.6969817558467001,
+                pob65mas: 0.06393106403820259,
+                jefMujer: 0.3490100517819068,
+                jefHombre: 0.6509899482180932,
+                nse: {
+                    AB: 0.12903225806451613,
+                    Cmas: 0,
+                    C: 0.0967741935483871,
+                    Cmenos: 0.06451612903225806,
+                    Dmas: 0.5806451612903226,
+                    D: 0.0967741935483871,
+                    E: 0.03225806451612903
+                },
+                nseSec: { AB: 4, Cmas: 0, C: 3, Cmenos: 2, Dmas: 18, D: 3, E: 1 }
+            }
+        ];
+
+        const TOTAL_GLOBAL_SECCIONES = 488;
+        const NSE_KEYS = ['AB', 'Cmas', 'C', 'Cmenos', 'Dmas', 'D', 'E'];
+        const NSE_LABELS = {
+            AB: 'AB',
+            Cmas: 'C+',
+            C: 'C',
+            Cmenos: 'C-',
+            Dmas: 'D+',
+            D: 'D',
+            E: 'E'
+        };
+        const NSE_COLORS = {
+            AB: '#657FF1',     // gray
+            Cmas: '#73AFFF',   // gray
+            C: '#A3FF73',      // gray
+            Cmenos: '#FFFF73', // gray
+            Dmas: '#FFD37F',   // gray
+            D: '#FF7F7F',      // Orange
+            E: '#FF0000'       // Red
+        };
+
+        // Estado reactivo de la aplicación
+        const state = {
+            activeSegments: new Set(['seg1', 'seg2', 'seg3']),
+            weightMode: 'ln',          // 'ln' (Lista Nominal) | 'sec' (Secciones)
+            activeTab: 'todo',         // Mostramos vista ejecutiva completa o pestaña individual
+            electoralScale: 'linear',  // 'linear' | 'logarithmic' | 'percent'
+            nseUnit: 'pct',            // 'pct' | 'count'
+            nseStyle: 'stacked',       // 'stacked' | 'grouped'
+            tableNseMode: 'both',      // 'both' | 'pct' | 'sec'
+            sortCol: 'orden',
+            sortAsc: true,
+            darkMode: false
+        };
+
+        // Instancias de Chart.js
+        const charts = {};
+
+        // Formateadores numéricos estándar México/Español (coma para miles, punto para decimales)
+        const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
+        const fmtDec1 = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        const fmtPct = (ratio) => (ratio * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+
+        /**
+         * Muestra notificaciones flotantes discretas (reemplaza cualquier uso de alert)
+         */
+        function showToast(message, icon = 'fa-circle-check', colorClass = 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `${colorClass} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-2 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        /**
+         * Obtiene los segmentos activos ordenados
+         */
+        function getFilteredSegments() {
+            return RAW_SEGMENTS.filter(s => state.activeSegments.has(s.id));
+        }
+
+        /**
+         * Calcula métricas agregadas y promedios ponderados para los segmentos seleccionados
+         */
+        function computeAggregates(segments) {
+            const totSec = segments.reduce((acc, s) => acc + s.secciones, 0);
+            const totLN = segments.reduce((acc, s) => acc + s.ln2027, 0);
+            const totMeta = segments.reduce((acc, s) => acc + s.meta2027, 0);
+            const pctMeta = totLN > 0 ? totMeta / totLN : 0;
+
+            // Factor de ponderación para Bloques B, C y D
+            const getWeight = (s) => state.weightMode === 'ln' ? s.ln2027 : s.secciones;
+            const totalWeight = segments.reduce((acc, s) => acc + getWeight(s), 0);
+
+            const weightedAvg = (key) => {
+                if (totalWeight === 0) return 0;
+                return segments.reduce((acc, s) => acc + s[key] * getWeight(s), 0) / totalWeight;
+            };
+
+            // Suma exacta de secciones NSE
+            const nseSecTotals = {};
+            const nsePctTotals = {};
+            let dominantKey = 'C';
+            let maxNseCount = -1;
+
+            NSE_KEYS.forEach(k => {
+                const sumSec = segments.reduce((acc, s) => acc + s.nseSec[k], 0);
+                nseSecTotals[k] = sumSec;
+                nsePctTotals[k] = totSec > 0 ? sumSec / totSec : 0;
+                if (sumSec > maxNseCount) {
+                    maxNseCount = sumSec;
+                    dominantKey = k;
+                }
+            });
+
+            return {
+                totSec,
+                totLN,
+                totMeta,
+                pctMeta,
+                avgLNPerSec: totSec > 0 ? totLN / totSec : 0,
+                avgMetaPerSec: totSec > 0 ? totMeta / totSec : 0,
+                mujeres: weightedAvg('mujeres'),
+                hombres: weightedAvg('hombres'),
+                pob0_14: weightedAvg('pob0_14'),
+                pob15_64: weightedAvg('pob15_64'),
+                pob65mas: weightedAvg('pob65mas'),
+                jefMujer: weightedAvg('jefMujer'),
+                jefHombre: weightedAvg('jefHombre'),
+                nseSecTotals,
+                nsePctTotals,
+                dominantKey,
+                dominantPct: nsePctTotals[dominantKey]
+            };
+        }
+
+        /**
+         * Gestión de Filtros de Segmentos
+         */
+        function toggleAllSegments() {
+            state.activeSegments = new Set(['seg1', 'seg2', 'seg3']);
+            refreshDashboard();
+        }
+
+
+
+        function setWeightMode(mode) {
+            state.weightMode = mode;
+            document.getElementById('noteWeightLabel').textContent =
+                mode === 'ln'
+                    ? 'promedio ponderado por Lista Nominal Proyectada 2027'
+                    : 'promedio ponderado por Cantidad de Secciones Electorales';
+            refreshDashboard();
+        }
+
+        /**
+         * Navegación por Pestañas
+         */
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            const panels = ['electoral', 'demografia', 'nse', 'simulador', 'tabla'];
+
+            panels.forEach(p => {
+                const el = document.getElementById(`panel-${p}`);
+                if (tabId === 'todo' || tabId === p) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            // Estilos botones pestaña
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+            });
+            const activeBtn = document.getElementById(`tabBtn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = 'tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-gray-600 text-white shadow-sm';
+            }
+
+            // Redimensionar gráficos al mostrar paneles ocultos
+            setTimeout(() => {
+                Object.values(charts).forEach(ch => ch && ch.resize());
+            }, 50);
+        }
+
+        /**
+         * Conmutadores de Gráficos y Tabla
+         */
+        function setElectoralScale(scale) {
+            state.electoralScale = scale;
+            updateToggleStyles();
+            updateElectoralCharts();
+        }
+
+        function setNseUnit(unit) {
+            state.nseUnit = unit;
+            updateToggleStyles();
+            updateNseChart();
+        }
+
+        function setNseStyle(style) {
+            state.nseStyle = style;
+            updateToggleStyles();
+            updateNseChart();
+        }
+
+        function setTableNseMode(mode) {
+            state.tableNseMode = mode;
+            updateToggleStyles();
+            renderMasterTable();
+        }
+
+        function updateToggleStyles() {
+            const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-900 text-gray-600 dark:text-gray-400 shadow-sm';
+            const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+
+            // Filtros de Segmentos
+            const isAll = state.activeSegments.size === 3;
+            document.getElementById('filterAll').className = isAll
+                ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
+                : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+
+            ['seg1', 'seg2', 'seg3'].forEach((id, idx) => {
+                const btn = document.getElementById(`filterSeg${idx + 1}`);
+                const active = state.activeSegments.has(id);
+                btn.className = active
+                    ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border flex items-center gap-1.5 bg-gray-50/90 dark:bg-gray-950/80 text-gray-900 dark:text-gray-200 border-gray-300 dark:border-gray-700 shadow-sm'
+                    : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border flex items-center gap-1.5 bg-white dark:bg-slate-900 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-800 opacity-65 hover:opacity-100';
+            });
+
+            // Ponderación
+            document.getElementById('weightLN').className = state.weightMode === 'ln' ? activeCls : inactiveCls;
+            document.getElementById('weightSec').className = state.weightMode === 'sec' ? activeCls : inactiveCls;
+
+            // Escala Electoral
+            document.getElementById('scaleLinear').className = state.electoralScale === 'linear' ? activeCls : inactiveCls;
+            document.getElementById('scaleLog').className = state.electoralScale === 'logarithmic' ? activeCls : inactiveCls;
+            document.getElementById('scalePct').className = state.electoralScale === 'percent' ? activeCls : inactiveCls;
+
+            // NSE
+            document.getElementById('nseUnitPct').className = state.nseUnit === 'pct' ? activeCls : inactiveCls;
+            document.getElementById('nseUnitCount').className = state.nseUnit === 'count' ? activeCls : inactiveCls;
+            document.getElementById('nseStyleStacked').className = state.nseStyle === 'stacked' ? activeCls : inactiveCls;
+            document.getElementById('nseStyleGrouped').className = state.nseStyle === 'grouped' ? activeCls : inactiveCls;
+
+            // Tabla NSE
+            document.getElementById('tblNseBoth').className = state.tableNseMode === 'both' ? activeCls : inactiveCls;
+            document.getElementById('tblNsePct').className = state.tableNseMode === 'pct' ? activeCls : inactiveCls;
+            document.getElementById('tblNseSec').className = state.tableNseMode === 'sec' ? activeCls : inactiveCls;
+        }
+
+        /**
+         * Actualización de las 5 Tarjetas de KPIs
+         */
+        function updateKPIs() {
+            const segs = getFilteredSegments();
+            const agg = computeAggregates(segs);
+
+            const pctOfGlobalSec = (agg.totSec / TOTAL_GLOBAL_SECCIONES) * 100;
+            document.getElementById('kpiSecciones').textContent = fmtInt(agg.totSec);
+            document.getElementById('kpiSeccionesPct').textContent = `${pctOfGlobalSec.toFixed(1)}% del total`;
+            document.getElementById('kpiSeccionesSub').textContent =
+                segs.length === 3 ? '3 grupos prioritarios activos' : segs.map(s => s.nombre).join(' + ');
+
+            document.getElementById('kpiListaNominal').textContent = fmtInt(agg.totLN);
+            document.getElementById('kpiListaNominalSub').innerHTML =
+                `Promedio: <strong class="text-slate-700 dark:text-slate-200">${fmtDec1(agg.avgLNPerSec)}</strong> electores/sección`;
+
+            document.getElementById('kpiMetaVotos').textContent = fmtInt(agg.totMeta);
+            document.getElementById('kpiMetaVotosSub').innerHTML =
+                `Promedio: <strong class="text-slate-700 dark:text-slate-200">${fmtDec1(agg.avgMetaPerSec)}</strong> votos/sección`;
+
+            document.getElementById('kpiPctMeta').textContent = fmtPct(agg.pctMeta);
+            document.getElementById('kpiPctMetaBar').style.width = `${Math.min(100, agg.pctMeta * 100).toFixed(2)}%`;
+
+            const domLabel = NSE_LABELS[agg.dominantKey];
+            document.getElementById('kpiDominantNSE').textContent = `NSE ${domLabel} (${fmtPct(agg.dominantPct)})`;
+            document.getElementById('kpiGenderRatio').textContent =
+                `${fmtPct(agg.mujeres)} Mujeres · ${fmtPct(agg.hombres)} Hombres`;
+        }
+
+        /**
+         * Utilidades de Color para Chart.js (Modo Claro / Oscuro)
+         */
+        function getChartTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            return {
+                textColor: isDark ? '#cbd5e1' : '#475569',
+                gridColor: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.22)',
+                tooltipBg: isDark ? '#0f172a' : '#1e293b'
+            };
+        }
+
+        /**
+         * BLOQUE A: Gráficos Electorales
+         */
+        function updateElectoralCharts() {
+            const segs = getFilteredSegments();
+            const theme = getChartTheme();
+            const labels = segs.map(s => s.nombre);
+
+            // 1. Gráfico Principal (Normal, Logarítmico o % Meta/LN)
+            if (charts.electoralMain) charts.electoralMain.destroy();
+            const ctxMain = document.getElementById('chartElectoralMain').getContext('2d');
+
+            const isPctMode = state.electoralScale === 'percent';
+            const datasets = isPctMode
+                ? [{
+                    label: '% Meta sobre Lista Nominal 2027',
+                    data: segs.map(s => Number(((s.meta2027 / s.ln2027) * 100).toFixed(2))),
+                    backgroundColor: segs.map(s => s.color),
+                    borderRadius: 8,
+                    maxBarThickness: 64
+                }]
+                : [
+                    {
+                        label: 'Lista Nominal Proyectada 2027',
+                        data: segs.map(s => s.ln2027),
+                        backgroundColor: '#73004c',
+                        borderRadius: 8,
+                        maxBarThickness: 52
+                    },
+                    {
+                        label: 'Meta Estimada de Votos 2027',
+                        data: segs.map(s => s.meta2027),
+                        backgroundColor: '#e44492',
+                        borderRadius: 8,
+                        maxBarThickness: 52
+                    }
+                ];
+
+            charts.electoralMain = new Chart(ctxMain, {
+                type: 'bar',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            labels: { color: theme.textColor, usePointStyle: true, pointStyle: 'rectRounded', font: { family: 'Inter', weight: '600' } }
+                        },
+                        tooltip: {
+                            backgroundColor: theme.tooltipBg,
+                            padding: 12,
+                            callbacks: {
+                                label: (ctx) => isPctMode
+                                    ? ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}%`
+                                    : ` ${ctx.dataset.label}: ${fmtInt(ctx.parsed.y)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: theme.textColor, font: { family: 'Inter', weight: '600' } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            type: isPctMode ? 'linear' : state.electoralScale,
+                            min: isPctMode ? 20 : undefined,
+                            max: isPctMode ? 28 : undefined,
+                            ticks: {
+                                color: theme.textColor,
+                                callback: (val) => isPctMode ? val + '%' : fmtInt(val)
+                            },
+                            grid: { color: theme.gridColor }
+                        }
+                    }
+                }
+            });
+
+            // 2. Dona de Participación en Meta de Votos 2027
+            if (charts.metaDonut) charts.metaDonut.destroy();
+            const ctxDonut = document.getElementById('chartMetaDonut').getContext('2d');
+            const totalMeta = segs.reduce((a, b) => a + b.meta2027, 0);
+
+            charts.metaDonut = new Chart(ctxDonut, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{
+                        data: segs.map(s => s.meta2027),
+                        backgroundColor: segs.map(s => s.color),
+                        borderWidth: 2,
+                        borderColor: document.documentElement.classList.contains('dark') ? '#0f172a' : '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: theme.textColor, usePointStyle: true, padding: 12, font: { family: 'Inter', size: 11, weight: '600' } }
+                        },
+                        tooltip: {
+                            backgroundColor: theme.tooltipBg,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed;
+                                    const share = totalMeta > 0 ? ((val / totalMeta) * 100).toFixed(2) : 0;
+                                    return ` ${fmtInt(val)} votos (${share}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * BLOQUES B, C y D: Gráficos Demográficos y de Jefatura de Hogar
+         */
+        function updateDemographicCharts() {
+            const segs = getFilteredSegments();
+            const agg = computeAggregates(segs);
+            const theme = getChartTheme();
+            const labels = segs.map(s => s.nombre);
+
+            // Resumen inferior tarjetas demográficas
+            document.getElementById('summaryGenderCard').innerHTML = `
+                <span class="text-gray-600 dark:text-gray-400">Ponderado Mujeres: ${fmtPct(agg.mujeres)}</span>
+                <span class="text-gray-600 dark:text-gray-400">Hombres: ${fmtPct(agg.hombres)}</span>
+            `;
+            document.getElementById('summaryAgeCard').innerHTML = `
+                <span class="text-gray-600 dark:text-gray-400">0-14: ${fmtPct(agg.pob0_14)}</span>
+                <span class="text-gray-600 dark:text-gray-400">15-64: ${fmtPct(agg.pob15_64)}</span>
+                <span class="text-gray-600 dark:text-gray-400">65+: ${fmtPct(agg.pob65mas)}</span>
+            `;
+            document.getElementById('summaryHouseholdCard').innerHTML = `
+                <span class="text-gray-600 dark:text-gray-400">Jef. Mujer: ${fmtPct(agg.jefMujer)}</span>
+                <span class="text-slate-600 dark:text-slate-300">Jef. Hombre: ${fmtPct(agg.jefHombre)}</span>
+            `;
+
+            // Bloque B: Relación Mujeres-Hombres
+            if (charts.gender) charts.gender.destroy();
+            charts.gender = new Chart(document.getElementById('chartGender').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: '% Mujeres',
+                            data: segs.map(s => Number((s.mujeres * 100).toFixed(2))),
+                            backgroundColor: '#FF7B5E',
+                            borderRadius: 6
+                        },
+                        {
+                            label: '% Hombres',
+                            data: segs.map(s => Number((s.hombres * 100).toFixed(2))),
+                            backgroundColor: '#5E91FF',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: theme.textColor, usePointStyle: true, font: { size: 11, weight: '600' } } },
+                        tooltip: { backgroundColor: theme.tooltipBg, callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(2)}%` } }
+                    },
+                    scales: {
+                        x: { ticks: { color: theme.textColor, font: { size: 11, weight: '600' } }, grid: { display: false } },
+                        y: { min: 44, max: 55, ticks: { color: theme.textColor, callback: v => v + '%' }, grid: { color: theme.gridColor } }
+                    }
+                }
+            });
+
+            // Bloque C: Grupos de Población (Apiladas 100%)
+            if (charts.age) charts.age.destroy();
+            charts.age = new Chart(document.getElementById('chartAge').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: '0 a 14 años',
+                            data: segs.map(s => Number((s.pob0_14 * 100).toFixed(2))),
+                            backgroundColor: '#B7FAA5'
+                        },
+                        {
+                            label: '15 a 64 años',
+                            data: segs.map(s => Number((s.pob15_64 * 100).toFixed(2))),
+                            backgroundColor: '#A5B7FA'
+                        },
+                        {
+                            label: '65 años y más',
+                            data: segs.map(s => Number((s.pob65mas * 100).toFixed(2))),
+                            backgroundColor: '#FAA5B7',
+                            borderRadius: { topLeft: 6, topRight: 6 }
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: theme.textColor, usePointStyle: true, font: { size: 11, weight: '600' } } },
+                        tooltip: { backgroundColor: theme.tooltipBg, callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(2)}%` } }
+                    },
+                    scales: {
+                        x: { stacked: true, ticks: { color: theme.textColor, font: { size: 11, weight: '600' } }, grid: { display: false } },
+                        y: { stacked: true, max: 100, ticks: { color: theme.textColor, callback: v => v + '%' }, grid: { color: theme.gridColor } }
+                    }
+                }
+            });
+
+            // Bloque D: Jefatura en el Hogar (Barras Horizontales Apiladas)
+            if (charts.household) charts.household.destroy();
+            charts.household = new Chart(document.getElementById('chartHousehold').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Jefatura Mujer',
+                            data: segs.map(s => Number((s.jefMujer * 100).toFixed(2))),
+                            backgroundColor: '#FF7B5E',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Jefatura Hombre',
+                            data: segs.map(s => Number((s.jefHombre * 100).toFixed(2))),
+                            backgroundColor: '#5E91FF',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: theme.textColor, usePointStyle: true, font: { size: 11, weight: '600' } } },
+                        tooltip: { backgroundColor: theme.tooltipBg, callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.x.toFixed(2)}%` } }
+                    },
+                    scales: {
+                        x: { stacked: true, max: 100, ticks: { color: theme.textColor, callback: v => v + '%' }, grid: { color: theme.gridColor } },
+                        y: { stacked: true, ticks: { color: theme.textColor, font: { size: 11, weight: '600' } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        /**
+         * BLOQUE E: Gráfico de Nivel Socioeconómico (NSE)
+         */
+        function updateNseChart() {
+            const segs = getFilteredSegments();
+            const theme = getChartTheme();
+            const labels = segs.map(s => s.nombre);
+            const isPct = state.nseUnit === 'pct';
+            const isStacked = state.nseStyle === 'stacked';
+
+            if (charts.nse) charts.nse.destroy();
+
+            const datasets = NSE_KEYS.map(key => ({
+                label: `NSE ${NSE_LABELS[key]}`,
+                data: segs.map(s => isPct ? Number((s.nse[key] * 100).toFixed(2)) : s.nseSec[key]),
+                backgroundColor: NSE_COLORS[key],
+                borderRadius: isStacked ? 2 : 5
+            }));
+
+            charts.nse = new Chart(document.getElementById('chartNSE').getContext('2d'), {
+                type: 'bar',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { color: theme.textColor, usePointStyle: true, padding: 14, font: { family: 'Inter', size: 12, weight: '600' } }
+                        },
+                        tooltip: {
+                            backgroundColor: theme.tooltipBg,
+                            padding: 12,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const seg = segs[ctx.dataIndex];
+                                    const k = NSE_KEYS[ctx.datasetIndex];
+                                    const secCount = seg.nseSec[k];
+                                    const pctVal = (seg.nse[k] * 100).toFixed(2);
+                                    return ` ${ctx.dataset.label}: ${pctVal}% `;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: isStacked,
+                            ticks: { color: theme.textColor, font: { family: 'Inter', weight: '700' } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            stacked: isStacked,
+                            max: isPct && isStacked ? 100 : undefined,
+                            ticks: {
+                                color: theme.textColor,
+                                callback: (v) => isPct ? v + '%' : fmtInt(v)
+                            },
+                            grid: { color: theme.gridColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * SIMULADOR INTERACTIVO DE META ELECTORAL 2027
+         */
+        const SIM_BASE_PCTS = [
+            (27751 / 109815) * 100, // 25.2706825%
+            (172236 / 706904) * 100, // 24.3648642%
+            (14131 / 58157) * 100    // 24.2980208%
+        ];
+        const SIM_BASE_TOTAL = 214118;
+
+        function updateSimulator() {
+            const p1 = parseFloat(document.getElementById('simSlider1').value);
+            const p2 = parseFloat(document.getElementById('simSlider2').value);
+            const p3 = parseFloat(document.getElementById('simSlider3').value);
+
+            const v1 = Math.round(RAW_SEGMENTS[0].ln2027 * (p1 / 100));
+            const v2 = Math.round(RAW_SEGMENTS[1].ln2027 * (p2 / 100));
+            const v3 = Math.round(RAW_SEGMENTS[2].ln2027 * (p3 / 100));
+
+            const d1 = v1 - RAW_SEGMENTS[0].meta2027;
+            const d2 = v2 - RAW_SEGMENTS[1].meta2027;
+            const d3 = v3 - RAW_SEGMENTS[2].meta2027;
+
+            const formatDiffSpan = (elId, diff) => {
+                const el = document.getElementById(elId);
+                if (diff > 0) {
+                    el.textContent = `(+${fmtInt(diff)})`;
+                    el.className = 'ml-1 text-xs font-bold text-gray-600 dark:text-gray-400';
+                } else if (diff < 0) {
+                    el.textContent = `(${fmtInt(diff)})`;
+                    el.className = 'ml-1 text-xs font-bold text-rose-600 dark:text-rose-400';
+                } else {
+                    el.textContent = '(Base)';
+                    el.className = 'ml-1 text-xs font-semibold text-slate-400';
+                }
+            };
+
+            document.getElementById('simLabelPct1').textContent = p1.toFixed(2) + '%';
+            document.getElementById('simLabelVotes1').textContent = fmtInt(v1) + ' votos';
+            formatDiffSpan('simDiff1', d1);
+
+            document.getElementById('simLabelPct2').textContent = p2.toFixed(2) + '%';
+            document.getElementById('simLabelVotes2').textContent = fmtInt(v2) + ' votos';
+            formatDiffSpan('simDiff2', d2);
+
+            document.getElementById('simLabelPct3').textContent = p3.toFixed(2) + '%';
+            document.getElementById('simLabelVotes3').textContent = fmtInt(v3) + ' votos';
+            formatDiffSpan('simDiff3', d3);
+
+            const totalSim = v1 + v2 + v3;
+            const totalDiff = totalSim - SIM_BASE_TOTAL;
+            const totalLN = 874876;
+            const globalPct = (totalSim / totalLN) * 100;
+            const diffPct = (totalDiff / SIM_BASE_TOTAL) * 100;
+
+            document.getElementById('simTotalVotes').textContent = fmtInt(totalSim);
+            document.getElementById('simGlobalPct').textContent = `${globalPct.toFixed(2)}% de LN`;
+
+            const diffEl = document.getElementById('simTotalDiff');
+            if (totalDiff > 0) {
+                diffEl.textContent = `+${fmtInt(totalDiff)} votos (+${diffPct.toFixed(2)}%)`;
+                diffEl.className = 'font-extrabold px-2.5 py-1 rounded-lg bg-gray-500/20 text-gray-300 border border-gray-400/30';
+            } else if (totalDiff < 0) {
+                diffEl.textContent = `${fmtInt(totalDiff)} votos (${diffPct.toFixed(2)}%)`;
+                diffEl.className = 'font-extrabold px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-400/30';
+            } else {
+                diffEl.textContent = '0 votos (Meta Base Exacta)';
+                diffEl.className = 'font-extrabold px-2.5 py-1 rounded-lg bg-white/10 text-white';
+            }
+
+            renderSimulatorChart([v1, v2, v3]);
+        }
+
+        function renderSimulatorChart(simValues) {
+            const theme = getChartTheme();
+            const labels = RAW_SEGMENTS.map(s => s.nombre);
+            const baseValues = RAW_SEGMENTS.map(s => s.meta2027);
+
+            if (charts.simulator) {
+                charts.simulator.data.datasets[1].data = simValues;
+                charts.simulator.options.scales.x.ticks.color = theme.textColor;
+                charts.simulator.options.scales.y.ticks.color = theme.textColor;
+                charts.simulator.options.scales.y.grid.color = theme.gridColor;
+                charts.simulator.options.plugins.legend.labels.color = theme.textColor;
+                charts.simulator.update();
+                return;
+            }
+
+            charts.simulator = new Chart(document.getElementById('chartSimulator').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Meta Base 2027',
+                            data: baseValues,
+                            backgroundColor: '#94a3b8',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Votos Simulados',
+                            data: simValues,
+                            backgroundColor: '#e44492',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: theme.textColor, usePointStyle: true, font: { size: 11, weight: '600' } } },
+                        tooltip: { backgroundColor: theme.tooltipBg, callbacks: { label: c => ` ${c.dataset.label}: ${fmtInt(c.parsed.y)} votos` } }
+                    },
+                    scales: {
+                        x: { ticks: { color: theme.textColor, font: { size: 10, weight: '600' } }, grid: { display: false } },
+                        y: { ticks: { color: theme.textColor, callback: v => fmtInt(v) }, grid: { color: theme.gridColor } }
+                    }
+                }
+            });
+        }
+
+        function resetSimulator() {
+            document.getElementById('simSlider1').value = SIM_BASE_PCTS[0];
+            document.getElementById('simSlider2').value = SIM_BASE_PCTS[1];
+            document.getElementById('simSlider3').value = SIM_BASE_PCTS[2];
+            updateSimulator();
+            showToast('Simulador restablecido a la meta base original (214,118 votos).', 'fa-rotate-left');
+        }
+
+        function applySimPreset(deltaPct) {
+            document.getElementById('simSlider1').value = (SIM_BASE_PCTS[0] + deltaPct).toFixed(2);
+            document.getElementById('simSlider2').value = (SIM_BASE_PCTS[1] + deltaPct).toFixed(2);
+            document.getElementById('simSlider3').value = (SIM_BASE_PCTS[2] + deltaPct).toFixed(2);
+            updateSimulator();
+            showToast(`Escenario +${deltaPct}% sobre Lista Nominal aplicado en los 3 segmentos.`, 'fa-bolt');
+        }
+
+        /**
+         * TABLA MAESTRA COMPLETA (Ordenamiento, Búsqueda y Totales Ponderados)
+         */
+        function getSortValue(seg, col) {
+            if (col === 'pctMeta') return seg.meta2027 / seg.ln2027;
+            if (col.startsWith('nse')) {
+                const key = col.replace('nse', '');
+                return seg.nse[key];
+            }
+            return seg[col];
+        }
+
+        function sortTable(col) {
+            if (state.sortCol === col) {
+                state.sortAsc = !state.sortAsc;
+            } else {
+                state.sortCol = col;
+                state.sortAsc = true;
+            }
+            renderMasterTable();
+        }
+
+        function formatNseCell(pctRatio, secCount) {
+            return fmtPct(pctRatio);
+        }
+
+        function renderMasterTable() {
+            const searchEl = document.getElementById('tableSearch');
+            const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+            let rows = getFilteredSegments().filter(s => s.nombre.toLowerCase().includes(query));
+
+            rows.sort((a, b) => {
+                const valA = getSortValue(a, state.sortCol);
+                const valB = getSortValue(b, state.sortCol);
+                if (typeof valA === 'string') {
+                    return state.sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                }
+                return state.sortAsc ? valA - valB : valB - valA;
+            });
+
+            // Actualizar iconos de ordenamiento
+            document.querySelectorAll('[id^="sortIcon-"]').forEach(icon => {
+                icon.className = 'fa-solid fa-sort ml-1 opacity-40';
+            });
+            const activeIcon = document.getElementById(`sortIcon-${state.sortCol}`);
+            if (activeIcon) {
+                activeIcon.className = state.sortAsc
+                    ? 'fa-solid fa-sort-up ml-1 text-indigo-600 dark:text-indigo-400'
+                    : 'fa-solid fa-sort-down ml-1 text-indigo-600 dark:text-indigo-400';
+            }
+
+            const tbody = document.getElementById('masterTableBody');
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="19" class="py-8 text-center text-slate-400">No se encontraron segmentos que coincidan con "${query}".</td></tr>`;
+            } else {
+                tbody.innerHTML = rows.map(s => {
+                    const pctMeta = s.meta2027 / s.ln2027;
+                    const highlightGender = s.id === 'seg3' ? 'text-gray-600 dark:text-gray-400 font-bold' : '';
+                    return `
+                        <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors">
+                            <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white sticky left-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
+                                <span class="inline-flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full" style="background:${s.color}"></span>
+                                    ${s.nombre}
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-3 text-right font-semibold border-r border-slate-200 dark:border-slate-800">${fmtInt(s.secciones)}</td>
+                            <td class="py-3.5 px-3 text-right font-medium">${fmtInt(s.ln2027)}</td>
+                            <td class="py-3.5 px-3 text-right font-bold text-gray-600 dark:text-gray-400">${fmtInt(s.meta2027)}</td>
+                            <td class="py-3.5 px-3 text-right font-semibold border-r border-slate-200 dark:border-slate-800">${fmtPct(pctMeta)}</td>
+                            <td class="py-3.5 px-3 text-right ${highlightGender}">${fmtPct(s.mujeres)}</td>
+                            <td class="py-3.5 px-3 text-right border-r border-slate-200 dark:border-slate-800 ${highlightGender}">${fmtPct(s.hombres)}</td>
+                            <td class="py-3.5 px-3 text-right">${fmtPct(s.pob0_14)}</td>
+                            <td class="py-3.5 px-3 text-right">${fmtPct(s.pob15_64)}</td>
+                            <td class="py-3.5 px-3 text-right border-r border-slate-200 dark:border-slate-800">${fmtPct(s.pob65mas)}</td>
+                            <td class="py-3.5 px-3 text-right">${fmtPct(s.jefMujer)}</td>
+                            <td class="py-3.5 px-3 text-right border-r border-slate-200 dark:border-slate-800">${fmtPct(s.jefHombre)}</td>
+                            <td class="py-3.5 px-3 text-right">${formatNseCell(s.nse.AB, s.nseSec.AB)}</td>
+                            <td class="py-3.5 px-3 text-right">${formatNseCell(s.nse.Cmas, s.nseSec.Cmas)}</td>
+                            <td class="py-3.5 px-3 text-right">${formatNseCell(s.nse.C, s.nseSec.C)}</td>
+                            <td class="py-3.5 px-3 text-right">${formatNseCell(s.nse.Cmenos, s.nseSec.Cmenos)}</td>
+                            <td class="py-3.5 px-3 text-right">${formatNseCell(s.nse.Dmas, s.nseSec.Dmas)}</td>
+                            <td class="py-3.5 px-3 text-right">${formatNseCell(s.nse.D, s.nseSec.D)}</td>
+                            <td class="py-3.5 px-3 text-right">${formatNseCell(s.nse.E, s.nseSec.E)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Fila de Totales y Promedios Ponderados
+            const agg = computeAggregates(rows);
+            const tfoot = document.getElementById('masterTableFoot');
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="py-3.5 px-4 text-slate-900 dark:text-white sticky left-0 bg-slate-100 dark:bg-slate-800 border-r border-slate-300 dark:border-slate-700">
+                        Total / Pond. (${state.weightMode === 'ln' ? 'LN' : 'Sec'})
+                    </td>
+                    <td class="py-3.5 px-3 text-right border-r border-slate-300 dark:border-slate-700">${fmtInt(agg.totSec)}</td>
+                    <td class="py-3.5 px-3 text-right">${fmtInt(agg.totLN)}</td>
+                    <td class="py-3.5 px-3 text-right text-gray-700 dark:text-gray-400">${fmtInt(agg.totMeta)}</td>
+                    <td class="py-3.5 px-3 text-right border-r border-slate-300 dark:border-slate-700">${fmtPct(agg.pctMeta)}</td>
+                    <td class="py-3.5 px-3 text-right">${fmtPct(agg.mujeres)}</td>
+                    <td class="py-3.5 px-3 text-right border-r border-slate-300 dark:border-slate-700">${fmtPct(agg.hombres)}</td>
+                    <td class="py-3.5 px-3 text-right">${fmtPct(agg.pob0_14)}</td>
+                    <td class="py-3.5 px-3 text-right">${fmtPct(agg.pob15_64)}</td>
+                    <td class="py-3.5 px-3 text-right border-r border-slate-300 dark:border-slate-700">${fmtPct(agg.pob65mas)}</td>
+                    <td class="py-3.5 px-3 text-right">${fmtPct(agg.jefMujer)}</td>
+                    <td class="py-3.5 px-3 text-right border-r border-slate-300 dark:border-slate-700">${fmtPct(agg.jefHombre)}</td>
+                    <td class="py-3.5 px-3 text-right">${formatNseCell(agg.nsePctTotals.AB, agg.nseSecTotals.AB)}</td>
+                    <td class="py-3.5 px-3 text-right">${formatNseCell(agg.nsePctTotals.Cmas, agg.nseSecTotals.Cmas)}</td>
+                    <td class="py-3.5 px-3 text-right">${formatNseCell(agg.nsePctTotals.C, agg.nseSecTotals.C)}</td>
+                    <td class="py-3.5 px-3 text-right">${formatNseCell(agg.nsePctTotals.Cmenos, agg.nseSecTotals.Cmenos)}</td>
+                    <td class="py-3.5 px-3 text-right">${formatNseCell(agg.nsePctTotals.Dmas, agg.nseSecTotals.Dmas)}</td>
+                    <td class="py-3.5 px-3 text-right">${formatNseCell(agg.nsePctTotals.D, agg.nseSecTotals.D)}</td>
+                    <td class="py-3.5 px-3 text-right">${formatNseCell(agg.nsePctTotals.E, agg.nseSecTotals.E)}</td>
+                </tr>
+            `;
+        }
+
+        /**
+         * EXPORTACIÓN A CSV (Incluye BOM UTF-8 para compatibilidad directa con Excel en español)
+         */
+        function exportFilteredCSV() {
+            const segs = getFilteredSegments();
+            const agg = computeAggregates(segs);
+
+            const headers = [
+                'Grupo Prioritario',
+                'Secciones',
+                'Lista Nominal Proyectada 2027',
+                'Meta Estimada de Votos 2027',
+                '% Meta sobre Lista Nominal',
+                '% Mujeres',
+                '% Hombres',
+                '% Poblacion 0 a 14',
+                '% Poblacion 15 a 64',
+                '% Poblacion 65 y mas',
+                '% Jefatura Mujer',
+                '% Jefatura Hombre',
+                '%01. AB', 'Secciones AB',
+                '%02. C+', 'Secciones C+',
+                '%03. C', 'Secciones C',
+                '%04. C-', 'Secciones C-',
+                '%05. D+', 'Secciones D+',
+                '%06. D', 'Secciones D',
+                '%07. E', 'Secciones E'
+            ];
+
+            const csvRows = [headers.join(',')];
+
+            segs.forEach(s => {
+                const row = [
+                    `"${s.nombre}"`,
+                    s.secciones,
+                    s.ln2027,
+                    s.meta2027,
+                    ((s.meta2027 / s.ln2027) * 100).toFixed(4) + '%',
+                    (s.mujeres * 100).toFixed(4) + '%',
+                    (s.hombres * 100).toFixed(4) + '%',
+                    (s.pob0_14 * 100).toFixed(4) + '%',
+                    (s.pob15_64 * 100).toFixed(4) + '%',
+                    (s.pob65mas * 100).toFixed(4) + '%',
+                    (s.jefMujer * 100).toFixed(4) + '%',
+                    (s.jefHombre * 100).toFixed(4) + '%',
+                    (s.nse.AB * 100).toFixed(4) + '%', s.nseSec.AB,
+                    (s.nse.Cmas * 100).toFixed(4) + '%', s.nseSec.Cmas,
+                    (s.nse.C * 100).toFixed(4) + '%', s.nseSec.C,
+                    (s.nse.Cmenos * 100).toFixed(4) + '%', s.nseSec.Cmenos,
+                    (s.nse.Dmas * 100).toFixed(4) + '%', s.nseSec.Dmas,
+                    (s.nse.D * 100).toFixed(4) + '%', s.nseSec.D,
+                    (s.nse.E * 100).toFixed(4) + '%', s.nseSec.E
+                ];
+                csvRows.push(row.join(','));
+            });
+
+            // Fila de Totales / Promedios Ponderados
+            csvRows.push([
+                `"TOTAL / PONDERADO (${state.weightMode === 'ln' ? 'Lista Nominal' : 'Secciones'})"`,
+                agg.totSec,
+                agg.totLN,
+                agg.totMeta,
+                (agg.pctMeta * 100).toFixed(4) + '%',
+                (agg.mujeres * 100).toFixed(4) + '%',
+                (agg.hombres * 100).toFixed(4) + '%',
+                (agg.pob0_14 * 100).toFixed(4) + '%',
+                (agg.pob15_64 * 100).toFixed(4) + '%',
+                (agg.pob65mas * 100).toFixed(4) + '%',
+                (agg.jefMujer * 100).toFixed(4) + '%',
+                (agg.jefHombre * 100).toFixed(4) + '%',
+                (agg.nsePctTotals.AB * 100).toFixed(4) + '%', agg.nseSecTotals.AB,
+                (agg.nsePctTotals.Cmas * 100).toFixed(4) + '%', agg.nseSecTotals.Cmas,
+                (agg.nsePctTotals.C * 100).toFixed(4) + '%', agg.nseSecTotals.C,
+                (agg.nsePctTotals.Cmenos * 100).toFixed(4) + '%', agg.nseSecTotals.Cmenos,
+                (agg.nsePctTotals.Dmas * 100).toFixed(4) + '%', agg.nseSecTotals.Dmas,
+                (agg.nsePctTotals.D * 100).toFixed(4) + '%', agg.nseSecTotals.D,
+                (agg.nsePctTotals.E * 100).toFixed(4) + '%', agg.nseSecTotals.E
+            ].join(','));
+
+            const csvContent = '\uFEFF' + csvRows.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Analisis_Electoral_2027_${segs.length}_segmentos.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`Archivo CSV exportado correctamente (${segs.length} segmentos incluidos).`, 'fa-file-csv', 'bg-gray-600 text-white');
+        }
+
+        /**
+         * MODO CLARO / OSCURO
+         */
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            if (themeIcon) themeIcon.className = isDark ? 'fa-solid fa-sun text-gray-400' : 'fa-solid fa-moon text-gray-600';
+            if (themeText) themeText.textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+            refreshDashboard();
+            if (charts.simulator) {
+                charts.simulator.destroy();
+                charts.simulator = null;
+                updateSimulator();
+            }
+        }
+
+        /**
+         * Refresco integral del tablero
+         */
+        function refreshDashboard() {
+            updateToggleStyles();
+        
+            updateElectoralCharts();
+            updateDemographicCharts();
+            updateNseChart();
+            renderMasterTable();
+        }
+
+        // Inicialización al cargar ventana
+        window.onload = function () {
+            // Respetar preferencia del sistema inicialmente si está en modo oscuro
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+                const themeIcon = document.getElementById('themeIcon');
+                const themeText = document.getElementById('themeText');
+                if (themeIcon) themeIcon.className = 'fa-solid fa-sun text-gray-400';
+                if (themeText) themeText.textContent = 'Modo Claro';
+            }
+
+            // Iniciar en Vista Ejecutiva Completa para apreciar todos los módulos o cambiar por pestañas
+            switchTab('todo');
+            refreshDashboard();
+            updateSimulator();
+        };
+    </script>
+</body>
+</html>
