@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🌎 Mapa 08. Secciones prioritarias en: NSE & <i>WebScrapping</i></title>
+
+
+  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@400;500;600;700&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+  <link href="assets/css/main.css" rel="stylesheet">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Poppins', 'Roboto', sans-serif;
+      background-color: #cacccd;
+      overflow: hidden;
+    }
+
+    .atlas-wrapper {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    /* Barra superior compacta y adaptable */
+    .atlas-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 8px 16px;
+      background: #4D5EBB;
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 10;
+    }
+
+    .atlas-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .view-switcher {
+      display: flex;
+      gap: 6px;
+    }
+
+    .view-btn {
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .view-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .view-btn.active {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    /* Contenedor responsivo de los mapas */
+    .maps-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px;
+      width: 100%;
+      min-height: 0;
+    }
+
+    /* Modos de visualizaci n individual */
+    .maps-grid.single-map1 {
+      grid-template-columns: 1fr;
+    }
+    .maps-grid.single-map1 #panelMapa2 {
+      display: none;
+    }
+
+    .maps-grid.single-map2 {
+      grid-template-columns: 1fr;
+    }
+    .maps-grid.single-map2 #panelMapa1 {
+      display: none;
+    }
+
+    .map-frame-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    .map-frame-container iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* En tabletas verticales y m viles se apilan en 2 filas iguales */
+    @media (max-width: 991.98px) {
+      .maps-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 6px;
+        padding: 4px;
+      }
+
+      .maps-grid.single-map1,
+      .maps-grid.single-map2 {
+        grid-template-rows: 1fr;
+      }
+
+      .atlas-topbar {
+        padding: 6px 12px;
+      }
+
+      .atlas-title {
+        font-size: 0.9rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .atlas-topbar {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="atlas-wrapper">
+    <header class="atlas-topbar">
+      <h6 class="atlas-title">🌎 Secciones prioritarias: NSE y <i>WebScrapping</i> </h6>
+      <div class="view-switcher" role="group" aria-label="Selector de vista de mapas">
+        <button type="button" class="view-btn active" data-view="split">Espejo</button>
+        <button type="button" class="view-btn" data-view="map1">Mapa 1</button>
+        <button type="button" class="view-btn" data-view="map2">Mapa 2</button>
+      </div>
+    </header>
+
+    <main class="maps-grid" id="mapsGrid">
+      <div id="panelMapa1" class="map-frame-container">
+        <iframe
+          name="iFrame1"
+          src="mapas/mapa01/mapa01.html#11/19.0345/-98.1565"
+          title="Mapa 1"
+          loading="lazy"
+          allow="geolocation; fullscreen">
+        </iframe>
+      </div>
+
+      <div id="panelMapa2" class="map-frame-container">
+        <iframe
+          name="iFrame2"
+          src="mapas/mapa02/mapa02.html#11/19.0345/-98.1565"
+          title="Mapa 02"
+          loading="lazy"
+          allow="geolocation; fullscreen">
+        </iframe>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const mapsGrid = document.getElementById('mapsGrid');
+    const viewButtons = document.querySelectorAll('.view-btn');
+
+    viewButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        mapsGrid.classList.remove('single-map1', 'single-map2');
+        if (btn.dataset.view === 'map1') {
+          mapsGrid.classList.add('single-map1');
+        } else if (btn.dataset.view === 'map2') {
+          mapsGrid.classList.add('single-map2');
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
