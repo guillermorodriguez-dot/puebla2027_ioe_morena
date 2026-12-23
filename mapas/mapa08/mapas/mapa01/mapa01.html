@@ -1,0 +1,827 @@
+
+
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<link rel="stylesheet" href="css/leaflet.css">
+	<link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+	<link rel="stylesheet" href="css/qgis2web.css">
+	<link rel="stylesheet" href="css/fontawesome-all.min.css">
+	<link rel="stylesheet" href="css/leaflet-search.css">
+	<link rel="stylesheet" href="css/leaflet.photon.css">
+	
+     <link rel="stylesheet" href="css/MarkerCluster.css">
+     <link rel="stylesheet" href="css/MarkerCluster.Default.css">	
+	 <link rel="stylesheet" href="dist/L.Icon.Pulse.css" />	
+	 <link rel="stylesheet" href="css/index.css">		
+	
+	
+	<title>🌐 Mapa 01. Secciones prioritarias & NSE</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+	<script src="https://unpkg.com/leaflet@1.0.2/dist/leaflet.js"></script>
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.0.2/dist/leaflet.css" />
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+	<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+	<script src='https://unpkg.com/@turf/turf@6/turf.min.js'></script>
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+	
+	
+	<style>
+* { margin: 0; padding: 0; box-sizing: border-box; } body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 100vh; overflow: hidden; } .container { display: flex; flex-direction: column; height: 100vh; backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.1); } /* Barra de controles superior */ .control-bar { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255, 255, 255, 0.2); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); transition: all 0.3s ease; } .logo { font-size: 1.5rem; font-weight: bold; color: #333; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); } .controls-group { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; } .btn { padding: 10px 20px; border: none; border-radius: 25px; background: linear-gradient(45deg, #667eea, #764ba2); color: white; cursor: pointer; font-weight: 500; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); position: relative; overflow: hidden; } .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); } .btn:active { transform: translateY(0); } .btn.active { background: linear-gradient(45deg, #4CAF50, #45a049); box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3); } .search-container { position: relative; display: flex; align-items: center; } .search-input { padding: 10px 15px 10px 40px; border: 2px solid transparent; border-radius: 25px; background: rgba(255, 255, 255, 0.9); outline: none; transition: all 0.3s ease; min-width: 200px; } .search-input:focus { border-color: #667eea; box-shadow: 0 0 20px rgba(102, 126, 234, 0.3); } .search-icon { position: absolute; left: 12px; color: #666; font-size: 16px; } .layer-selector { padding: 8px 15px; border: 2px solid #667eea; border-radius: 25px; background: rgba(255, 255, 255, 0.9); outline: none; cursor: pointer; transition: all 0.3s ease; } .layer-selector:focus { box-shadow: 0 0 20px rgba(102, 126, 234, 0.3); } /* Contenedor del mapa */ .map-container { flex: 1; position: relative; border-radius: 20px 20px 0 0; overflow: hidden; margin: 0 10px 10px 10px; box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.2); } #map { height: 100%; width: 100%; border-radius: inherit; } /* Panel de información flotante */ .info-panel { position: absolute; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); padding: 20px; border-radius: 15px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2); max-width: 300px; z-index: 1000; transform: translateX(320px); transition: all 0.3s ease; } .info-panel.active { transform: translateX(0); } .info-panel h3 { color: #333; margin-bottom: 10px; font-size: 1.2rem; } .info-panel p { color: #666; line-height: 1.5; margin-bottom: 10px; } .coordinates { background: #f5f5f5; padding: 8px; border-radius: 8px; font-family: monospace; font-size: 0.9rem; } /* Estilos mejorados para el control de capas (overlaysTree) */ .leaflet-control-layers.leaflet-control-layers-expanded { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); padding: 10px; } .leaflet-control-layers-list { padding-right: 5px; } .leaflet-control-layers-selector { margin-top: 4px; } .layer-control-container { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 5px; border-radius: 8px; background: rgba(0,0,0,0.05); } .color-picker { -webkit-appearance: none; -moz-appearance: none; appearance: none; width: 28px; height: 28px; background-color: transparent; border: none; cursor: pointer; } .color-picker::-webkit-color-swatch { border-radius: 8px; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); } .color-picker::-moz-color-swatch { border-radius: 8px; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); } .opacity-slider { -webkit-appearance: none; appearance: none; width: 120px; height: 6px; background: #ddd; outline: none; opacity: 0.9; -webkit-transition: .2s; transition: opacity .2s; border-radius: 3px; } .opacity-slider:hover { opacity: 1; } .opacity-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; background: #667eea; cursor: pointer; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); } .opacity-slider::-moz-range-thumb { width: 16px; height: 16px; background: #667eea; cursor: pointer; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); } /* Responsive Design */ @media (max-width: 768px) { .control-bar { flex-direction: column; align-items: stretch; gap: 10px; } .controls-group { justify-content: center; flex-wrap: wrap; } .search-input { min-width: 150px; width: 100%; } .btn { padding: 8px 16px; font-size: 0.9rem; } .map-container { margin: 0 5px 5px 5px; border-radius: 15px 15px 0 0; } .info-panel { position: fixed; bottom: 20px; left: 20px; right: 20px; max-width: none; transform: translateY(100%); } .info-panel.active { transform: translateY(0); } } @media (max-width: 480px) { .control-bar { padding: 10px 15px; } .logo { font-size: 1.3rem; } .controls-group { gap: 8px; } .btn { padding: 6px 12px; font-size: 0.8rem; border-radius: 20px; } } /* Animaciones personalizadas */ @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } } .fade-in { animation: fadeIn 0.5s ease-out; } /* Estilo para markers personalizados */ .custom-marker { background: linear-gradient(45deg, #FF6B6B, #4ECDC4); border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); } @keyframes slideInUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } } .legend { margin-top: 20px; } .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .loading-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, 0.9); display: flex; align-items: center; justify-content: center; flex-direction: column; z-index: 2000; animation: fadeOut 0.5s ease-out 2s forwards; } @keyframes fadeOut { to { opacity: 0; pointer-events: none; } } .spinner { width: 50px; height: 50px; border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; } @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); }
+
+
+ }
+
+
+
+ } /* Estilos para popups personalizados */ .leaflet-popup-content-wrapper { border-radius: 50px; transition: all 5.3s ease; box-shadow: 10 8px 25px rgba(0, 0, 0, 0.2); border: 10px solid rgba(50, 50, 50, 0.3); text-align: left; background: linear-gradient(45deg, #ffffff, #F0FFF0); .container { background: indigo; color: white; padding: 2rem; } } .leaflet-popup-content { margin: 1; padding: 1; width: 120px !important; max-width: 120px; max-height:220px; !important; } 
+
+
+
+
+/* NUEVO: Estilos para el control de basemaps con thumbnails */ .basemap-selector { background: rgba(255, 255, 255, 0.9); border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); padding: 5px; display: flex; gap: 5px; } .basemap-thumb { width: 70px; height: 50px; border-radius: 5px; cursor: pointer; border: 2px solid transparent; background-size: cover; background-position: center; position: relative; overflow: hidden; } .basemap-thumb:hover { border-color: #667eea; } .basemap-thumb.active { border-color: #4CAF50; box-shadow: 0 0 10px rgba(76, 175, 80, 0.5); } .basemap-thumb .label { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0, 0, 0, 0.6); color: white; font-size: 0.7rem; text-align: center; padding: 2px 0; font-weight: bold; }
+  
+  
+
+  </style>
+
+	
+<body>
+	<div class="loading-overlay">
+		<div class="spinner"></div>
+		<p>Cargando Mapa 01...</p>
+	</div>
+	<div class="container fade-in">
+		<div class="control-bar">
+			<div class="logo">
+				<h6>🌎 Secciones prioritarias & NSE</h6></div>
+			<div class="controls-group">
+	
+
+
+
+
+			</div>
+
+
+		</div>
+		<div class="map-container">
+			<div id="map"></div>
+		</div>
+		
+		
+
+
+
+
+	</div>
+	<script src="/lib/leaflet.js"></script>
+	<script src='./src/src.js'></script>
+	<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+	
+		
+		
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/L.Control.Locate.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="data/nse_0.js"></script>
+        <script src="data/ioe2_1.js"></script>
+        <script src="data/ioe1_2.js"></script>
+        <script src="data/labels_3.js"></script>
+        <script src="data/mun_4.js"></script>
+		
+	<script src="data/leaflet-heat.js"></script>
+	<script src="dist/L.Icon.Pulse.js"></script>
+	<script src="js/L.Path.DashFlow.js"></script>
+	<!--<script src="js/index.js"></script>-->
+	<script src="/lib/leaflet.js"></script>
+	<script src='./src/src.js'></script>
+	<!--<script src="js/leaflet-sidebar.js"></script>-->			
+		
+		
+		
+		
+		
+        <script>
+        var highlightLayer;
+
+        function highlightFeature(e) {
+            highlightLayer = e.target;
+            var geomType = (e.target.feature && e.target.feature.geometry)
+                ? e.target.feature.geometry.type
+                : '';
+            var parentLayer = Object.values(highlightLayer._eventParents || {})[0];
+            var currentFillOpacity = (parentLayer && parentLayer._customFillOpacity !== undefined)
+                ? parentLayer._customFillOpacity
+                : 0.7;
+
+            // Si la capa está completamente transparente (0), no resaltar al pasar el mouse
+            if (currentFillOpacity <= 0) {
+                return;
+            }
+
+            if (geomType === 'LineString' || geomType === 'MultiLineString') {
+                highlightLayer.setStyle({
+                    color: '#000000  ',
+                    weight: 4
+                });
+            } else {
+                highlightLayer.setStyle({
+                    color: '#000000  ',
+                    weight: 2.0,
+                    fillColor: '#00FFFF  ',
+                    fillOpacity: currentFillOpacity
+                });
+            }
+        }
+
+		function unhighlightFeature(e) {
+            var target = e.target;
+            for (var i in target._eventParents) {
+                var parent = target._eventParents[i];
+                if (typeof parent.resetStyle === 'function') {
+                    parent.resetStyle(target);
+                }
+                // Reaplicar transparencia y color de relleno personalizados
+                var customStyle = {};
+                if (parent._customFillOpacity !== undefined) {
+                    customStyle.fillOpacity = parent._customFillOpacity;
+                    customStyle.opacity = parent._customStrokeOpacity;
+                }
+                if (parent._customColor !== undefined) {
+                    customStyle.fillColor = parent._customColor;
+                }
+                if (Object.keys(customStyle).length > 0) {
+                    target.setStyle(customStyle);
+                }
+            }
+        }
+		
+		
+		
+		
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:17, minZoom:10
+        }).fitBounds([[18.822421969237617,-98.52433353326772],[19.247104138920385,-97.78947609002405]]);
+		
+	var basemap3 = L.tileLayer('http://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+		maxZoom: 25,
+		maxNativeZoom: 18,
+		updateWhenIdle: true,
+		reuseTiles: true,
+		opacity: 0.8,
+		subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+	});
+	basemap3.addTo(map);
+	var basemap2 = L.tileLayer('http://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+		updateWhenIdle: true,
+		reuseTiles: true,
+		maxZoom: 20,
+		opacity: 0.6,
+		subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+	});
+	basemap2.addTo(map);
+	var basemap1 = L.tileLayer('https://server.arcgisonline.com/arcgis/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', {
+		updateWhenIdle: true,
+		opacity: 0.7,
+		reuseTiles: true,
+	});
+	basemap1.addTo(map);
+	var basemap0 = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+		updateWhenIdle: true,
+		reuseTiles: true,
+		opacity: 0.6,
+		ext: 'png'
+	});
+	basemap0.addTo(map);
+
+	var hash = new L.Hash(map);
+	map.attributionControl.setPrefix('Arq. Gimena Lara');	
+
+
+	   var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    var img = popup._contentNode.querySelector('td img');
+                    if (img) {
+                        // If already loaded (cache), update immediately
+                        if (img.complete && img.naturalHeight > 0) {
+                            popup.update();
+                        } else {
+                            img.addEventListener('load', function() {
+                                popup.update();
+                            });
+                            img.addEventListener('error', function() {
+                                popup.update();
+                            });
+                        }
+                    }
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        L.control.locate({locateOptions: {maxZoom: 19}}).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        function pop_nse_0(feature, layer) {
+            layer.on({
+                mouseover: highlightFeature,
+                mouseout: unhighlightFeature
+            });	
+ 		var popupContent = '<small><small><b>ℹ️ Secciones</b><br><table  border="1" cellpadding="4" cellspacing="4" > \
+                    <tr>\
+                        <td colspan="2"><strong> Sección electoral </strong><br />' + (feature.properties['SECCION'] !== null ? autolinker.link(String(feature.properties['SECCION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong> Nivel Socioeconómico estimado (NSE) </strong><br />' + (feature.properties['NSE'] !== null ? autolinker.link(String(feature.properties['NSE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table></small></small>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+layer.bindPopup(content, { maxHeight: 180, maxWidth: 200 });
+        }
+
+        function style_nse_0_0(feature) {
+            switch(String(feature.properties['NSE'])) {
+                case '01. AB':
+                    return {
+                pane: 'pane_nse_0',
+                opacity: 0.5,
+                color: 'rgba(35,35,35,0.7)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.4,
+                fillColor: 'rgba(101,127,241,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '02. C+':
+                    return {
+                pane: 'pane_nse_0',
+                opacity: 0.5,
+                color: 'rgba(35,35,35,0.7)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.4,
+                fillColor: 'rgba(115,175,255,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '03. C':
+                    return {
+                pane: 'pane_nse_0',
+                opacity: 0.5,
+                color: 'rgba(35,35,35,0.7)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.4,
+                fillColor: 'rgba(163,255,115,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '04. C-':
+                    return {
+                pane: 'pane_nse_0',
+                opacity: 0.5,
+                color: 'rgba(35,35,35,0.7)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.4,
+                fillColor: 'rgba(255,255,115,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '05. D+':
+                    return {
+                pane: 'pane_nse_0',
+                opacity: 0.5,
+                color: 'rgba(35,35,35,0.7)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.4,
+                fillColor: 'rgba(255,211,127,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '06. D-':
+                    return {
+                pane: 'pane_nse_0',
+                opacity: 0.5,
+                color: 'rgba(35,35,35,0.7)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.4,
+                fillColor: 'rgba(255,127,127,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '07. E':
+                    return {
+                pane: 'pane_nse_0',
+                opacity: 0.5,
+                color: 'rgba(35,35,35,0.7)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.4,
+                fillColor: 'rgba(255,0,0,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_nse_0');
+        map.getPane('pane_nse_0').style.zIndex = 400;
+        map.getPane('pane_nse_0').style['mix-blend-mode'] = 'normal';
+        var layer_nse_0 = new L.geoJson(json_nse_0, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_nse_0',
+            layerName: 'layer_nse_0',
+            pane: 'pane_nse_0',
+            onEachFeature: pop_nse_0,
+            style: style_nse_0_0,
+        });
+        bounds_group.addLayer(layer_nse_0);
+        map.addLayer(layer_nse_0);
+        function pop_ioe2_1(feature, layer) {
+            layer.on({
+                mouseover: highlightFeature,
+                mouseout: unhighlightFeature
+            });	
+ 		var popupContent = '<small><small><b>ℹ️ Secciones</b><br><table  border="1" cellpadding="4" cellspacing="4" > \
+                    <tr>\
+                        <td colspan="2"><strong>Distrito federal</strong><br />' + (feature.properties['DISTRITO_F'] !== null ? autolinker.link(String(feature.properties['DISTRITO_F']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Distrito local</strong><br />' + (feature.properties['DISTRITO_L'] !== null ? autolinker.link(String(feature.properties['DISTRITO_L']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Sección</strong><br />' + (feature.properties['SECCION'] !== null ? autolinker.link(String(feature.properties['SECCION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>NSE</strong><br />' + (feature.properties['NSE'] !== null ? autolinker.link(String(feature.properties['NSE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>IOE PAN</strong><br />' + (feature.properties['IOE_PAN'] !== null ? autolinker.link(String(feature.properties['IOE_PAN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>IOE MORENA</strong><br />' + (feature.properties['IOE_MOR'] !== null ? autolinker.link(String(feature.properties['IOE_MOR']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>LN, 2027</strong><br />' + (feature.properties['LN2027'] !== null ? autolinker.link(String(feature.properties['LN2027']).replace(/'/g, '\'').toLocaleString()) : '') + ' ciudadanos</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Meta de votos, 2027</strong><br />' + (feature.properties['META2027'] !== null ? autolinker.link(String(feature.properties['META2027']).replace(/'/g, '\'').toLocaleString()) : '') + ' votos</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Grupo</strong><br />' + (feature.properties['GRUPO'] !== null ? autolinker.link(String(feature.properties['GRUPO']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Contigüidad general:</strong><br />' + (feature.properties['CLUS_GEN'] !== null ? autolinker.link(String(feature.properties['CLUS_GEN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table></small></small>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+layer.bindPopup(content, { maxHeight: 180, maxWidth: 200 });
+        }
+
+        function style_ioe2_1_0() {
+            return {
+                pane: 'pane_ioe2_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(43,131,186,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_ioe2_1');
+        map.getPane('pane_ioe2_1').style.zIndex = 401;
+        map.getPane('pane_ioe2_1').style['mix-blend-mode'] = 'normal';
+        var layer_ioe2_1 = new L.geoJson(json_ioe2_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ioe2_1',
+            layerName: 'layer_ioe2_1',
+            pane: 'pane_ioe2_1',
+            onEachFeature: pop_ioe2_1,
+            style: style_ioe2_1_0,
+        });
+        bounds_group.addLayer(layer_ioe2_1);
+        map.addLayer(layer_ioe2_1);
+        function pop_ioe1_2(feature, layer) {
+            layer.on({
+                mouseover: highlightFeature,
+                mouseout: unhighlightFeature
+            });	
+ 		var popupContent = '<small><small><b>ℹ️ Secciones</b><br><table  border="1" cellpadding="4" cellspacing="4" > \
+                    <tr>\
+                        <td colspan="2"><strong>Distrito federal</strong><br />' + (feature.properties['DISTRITO_F'] !== null ? autolinker.link(String(feature.properties['DISTRITO_F']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Distrito local</strong><br />' + (feature.properties['DISTRITO_L'] !== null ? autolinker.link(String(feature.properties['DISTRITO_L']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Sección</strong><br />' + (feature.properties['SECCION'] !== null ? autolinker.link(String(feature.properties['SECCION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>NSE</strong><br />' + (feature.properties['NSE'] !== null ? autolinker.link(String(feature.properties['NSE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>IOE PAN</strong><br />' + (feature.properties['IOE_PAN'] !== null ? autolinker.link(String(feature.properties['IOE_PAN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>IOE MORENA</strong><br />' + (feature.properties['IOE_MOR'] !== null ? autolinker.link(String(feature.properties['IOE_MOR']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>LN, 2027</strong><br />' + (feature.properties['LN2027'] !== null ? autolinker.link(String(feature.properties['LN2027']).replace(/'/g, '\'').toLocaleString()) : '') + ' ciudadanos</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Meta de votos, 2027</strong><br />' + (feature.properties['META2027'] !== null ? autolinker.link(String(feature.properties['META2027']).replace(/'/g, '\'').toLocaleString()) : '') + ' votos</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Grupo</strong><br />' + (feature.properties['GRUPO'] !== null ? autolinker.link(String(feature.properties['GRUPO']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Contigüidad general:</strong><br />' + (feature.properties['CLUS_GEN'] !== null ? autolinker.link(String(feature.properties['CLUS_GEN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table></small></small>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+layer.bindPopup(content, { maxHeight: 180, maxWidth: 200 });
+        }
+
+        function style_ioe1_2_0() {
+            return {
+                pane: 'pane_ioe1_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(228,68,146,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_ioe1_2');
+        map.getPane('pane_ioe1_2').style.zIndex = 402;
+        map.getPane('pane_ioe1_2').style['mix-blend-mode'] = 'normal';
+        var layer_ioe1_2 = new L.geoJson(json_ioe1_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ioe1_2',
+            layerName: 'layer_ioe1_2',
+            pane: 'pane_ioe1_2',
+            onEachFeature: pop_ioe1_2,
+            style: style_ioe1_2_0,
+        });
+        bounds_group.addLayer(layer_ioe1_2);
+        map.addLayer(layer_ioe1_2);
+        function pop_labels_3(feature, layer) {
+	
+
+        }
+
+        function style_labels_3_0() {
+            return {
+                pane: 'pane_labels_3',
+                opacity: 0,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 0, 
+                fill: false,
+                fillOpacity: 1,
+                fillColor: 'rgba(228,68,146,0.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_labels_3');
+        map.getPane('pane_labels_3').style.zIndex = 403;
+        map.getPane('pane_labels_3').style['mix-blend-mode'] = 'normal';
+        var layer_labels_3 = new L.geoJson(json_labels_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_labels_3',
+            layerName: 'layer_labels_3',
+            pane: 'pane_labels_3',
+            onEachFeature: pop_labels_3,
+            style: style_labels_3_0,
+        });
+        bounds_group.addLayer(layer_labels_3);
+        map.addLayer(layer_labels_3);
+        function pop_mun_4(feature, layer) {
+
+
+        }
+
+        function style_mun_4_0() {
+            return {
+                pane: 'pane_mun_4',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.5, 
+                fill: false,
+                fillOpacity: 1,
+                fillColor: 'rgba(229,182,54,0.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_mun_4');
+        map.getPane('pane_mun_4').style.zIndex = 404;
+        map.getPane('pane_mun_4').style['mix-blend-mode'] = 'normal';
+        var layer_mun_4 = new L.geoJson(json_mun_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_mun_4',
+            layerName: 'layer_mun_4',
+            pane: 'pane_mun_4',
+            onEachFeature: pop_mun_4,
+            style: style_mun_4_0,
+        });
+        bounds_group.addLayer(layer_mun_4);
+        map.addLayer(layer_mun_4);
+		
+		
+	var baseMaps = {
+		'<small>Satélite</small>': basemap2,
+		'<small>Relieve</small>': basemap0,
+		'<small>NatGeo</small>': basemap1,
+		'<small>Google</small>': basemap3,
+	};		
+		
+		L.control.layers(baseMaps, {}).addTo(map);		
+		
+		
+		
+		
+		
+		
+		
+		
+        var overlaysTree = [
+        {label: '<small><small><b>Capas:</b></small></small>',  selectAllCheckbox: true, children: [
+
+            //{label: '<img src="legend/ioe1_2.png" /> ioe1', layer: layer_ ioe1_2},
+			
+			
+			
+        {
+          label: '<small><small>  Secciones Clústeres</small></small> <div class="layer-control-container"><input type="color" class="color-picker" data-layer="ioe1_2" value="#e44492">|<input type="range" class="opacity-slider" data-layer="ioe1_2" min="0" max="1" step="0.1" value="1"></div>',
+          layer: layer_ioe1_2
+        },				
+			
+			
+
+			
+            //{label: '<img src="legend/ioe2_1.png" /> ioe2', layer: layer_ioe2_1},
+			
+        {
+          label: '<small><small>  Secciones aisladas</small></small> <div class="layer-control-container"><input type="color" class="color-picker" data-layer="ioe2_1" value="#2b83ba">|<input type="range" class="opacity-slider" data-layer="ioe2_1" min="0" max="1" step="0.1" value="1"></div>',
+          layer: layer_ioe2_1
+        },				
+			
+
+			
+			
+           // {label: '<small><small>NSE:<br /><table><tr><td style="text-align: center;"><img src="legend/nse_0_01AB0.png" /></td><td>01. AB</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_02C1.png" /></td><td>02. C+</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_03C2.png" /></td><td>03. C</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_04C3.png" /></td><td>04. C-</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_05D4.png" /></td><td>05. D+</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_06D5.png" /></td><td>06. D-</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_07E6.png" /></td><td>07. E</td></tr></table></small></small>', layer: layer_nse_0},
+			
+			
+        {
+          label: '<small><small>  NSE:</small></small><small><small><table><tr><td style="text-align: center;"><img src="legend/nse_0_01AB0.png" /></td><td>01. AB</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_02C1.png" /></td><td>02. C+</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_03C2.png" /></td><td>03. C</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_04C3.png" /></td><td>04. C-</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_05D4.png" /></td><td>05. D+</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_06D5.png" /></td><td>06. D-</td></tr><tr><td style="text-align: center;"><img src="legend/nse_0_07E6.png" /></td><td>07. E</td></tr></table></small></small> <div class="layer-control-container"><input type="range" class="opacity-slider" data-layer="nse_0" min="0" max="0.5" step="0.1" value="1"></div>',
+          layer: layer_nse_0
+        },	
+
+
+
+		
+			
+			]},]
+			
+			
+			
+			
+			
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: true,
+        });
+        lay.addTo(map);
+        setBounds();
+        var i = 0;
+        layer_labels_3.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['SECCION'] !== null?String('<div style="color: #323232; font-size: 5pt; font-weight: bold; font-family: \'Arial Black\', sans-serif;">' + layer.feature.properties['SECCION']).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_labels_3'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        resetLabels([layer_nse_0,layer_labels_3]);
+        map.on("zoomend", function(){
+            resetLabels([layer_nse_0,layer_labels_3]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_nse_0,layer_labels_3]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_nse_0,layer_labels_3]);
+        });
+		
+		
+	// --- CONTROL DINÁMICO DE ESTILOS DE CAPA ---
+	// Evitar que interactuar con los controles arrastre el mapa o altere el árbol de capas
+	
+	['mousedown', 'touchstart', 'dblclick', 'click'].forEach(evtName => {
+		document.addEventListener(evtName, (e) => {
+			if (e.target.classList && (e.target.classList.contains('opacity-slider') || e.target.classList.contains('color-picker'))) {
+				e.stopPropagation();
+			}
+		}, true);
+	});
+
+	document.addEventListener('input', (e) => {
+		if (!e.target.classList) return;
+
+	if (e.target.classList.contains('color-picker')) {
+			const layerName = e.target.dataset.layer;
+			const color = e.target.value;
+			//const color = '#00000';
+			
+			
+			const layer = window[`layer_${layerName}`];
+			if (layer) {
+				layer._customColor = color;
+				if (layer.setStyle) {
+					layer.setStyle({ fillColor: color });
+				} else if (layer.eachLayer) {
+					layer.eachLayer(subLayer => {
+						if (subLayer.setStyle) subLayer.setStyle({ fillColor: color });
+					});
+				}
+			}
+		}
+
+
+
+
+		if (e.target.classList.contains('opacity-slider')) {
+			const layerName = e.target.dataset.layer;
+			const opacity = parseFloat(e.target.value);
+			const strokeOpacity = opacity > 0 ? Math.min(1, opacity + 0.1) : 0;
+			const layer = window[`layer_${layerName}`];
+			if (layer) {
+				layer._customFillOpacity = opacity;
+				layer._customStrokeOpacity = strokeOpacity;
+				if (layer.setStyle) {
+					layer.setStyle({ fillOpacity: opacity, opacity: strokeOpacity });
+				} else if (layer.eachLayer) {
+					layer.eachLayer(subLayer => {
+						if (subLayer.setStyle) subLayer.setStyle({ fillOpacity: opacity, opacity: strokeOpacity });
+					});
+				}
+			}
+		}
+	});
+
+				
+				
+		
+		
+		
+		
+		
+		
+        </script>        
+        <script src="./custom_code/custom.js"></script>
+    </body>
+</html>
